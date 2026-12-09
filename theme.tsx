@@ -1,13 +1,18 @@
 ﻿import { createTheme } from '@mantine/core';
-import '@fontsource/poppins';
-import '@fontsource/inter';
+// Load the real weights in use; the defaults only ship 400, which made headings faux-bold.
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
 
 const lightTheme = createTheme({
 	primaryColor: 'indigo',
 	primaryShade: 6,
-	fontFamily: 'Poppins, sans-serif',
+	fontFamily: 'Inter, system-ui, sans-serif',
 	headings: {
-		fontFamily: 'Poppins, sans-serif',
+		fontFamily: 'Poppins, system-ui, sans-serif',
 		fontWeight: '700',
 		sizes: {
 			h1: { fontSize: '6rem', lineHeight: '1.05' },
@@ -89,7 +94,7 @@ const lightTheme = createTheme({
 	},
 	other: {
 		background: {
-			default: '#f0f4ff',
+			default: '#f4f3fb',
 			paper: '#ffffff',
 			subtle: '#e8edf8',
 		},
@@ -113,9 +118,9 @@ const lightTheme = createTheme({
 const darkTheme = createTheme({
 	primaryColor: 'indigo',
 	primaryShade: 6,
-	fontFamily: 'Poppins, sans-serif',
+	fontFamily: 'Inter, system-ui, sans-serif',
 	headings: {
-		fontFamily: 'Poppins, sans-serif',
+		fontFamily: 'Poppins, system-ui, sans-serif',
 		fontWeight: '700',
 	},
 	colors: {

@@ -10,6 +10,12 @@ interface LiquidChromeProps extends React.HTMLAttributes<HTMLDivElement> {
 	frequencyX?: number;
 	frequencyY?: number;
 	interactive?: boolean;
+	/** Render scale relative to CSS pixels. The pattern is soft, so 0.5 to 0.75 looks the same and is far cheaper. */
+	resolution?: number;
+	/** 3x3 supersampling. Nine times the fragment cost, so leave off on phones. */
+	supersample?: boolean;
+	/** When false, draws one still frame (used for reduced motion). */
+	animate?: boolean;
 }
 
 export const LiquidChrome: React.FC<LiquidChromeProps> = ({
@@ -19,6 +25,9 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
 	frequencyX = 3,
 	frequencyY = 2,
 	interactive = true,
+	resolution = 1,
+	supersample = true,
+	animate = true,
 	...props
 }) => {
 	const containerRef = useRef<HTMLDivElement | null>(null);
@@ -27,7 +36,7 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
 		if (!containerRef.current) return;
 
 		const container = containerRef.current;
-		const renderer = new Renderer({ antialias: true });
+		const renderer = new Renderer({ antialias: false, dpr: 1 });
 		const gl = renderer.gl;
 		gl.clearColor(1, 1, 1, 1);
 
@@ -42,6 +51,7 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
     `;
 
 		const fragmentShader = `
+      #define SUPERSAMPLE ${supersample ? 1 : 0}
       precision highp float;
       uniform float uTime;
       uniform vec3 uResolution;
@@ -72,6 +82,9 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
       }
 
       void main() {
+      #if SUPERSAMPLE == 0
+          gl_FragColor = renderImage(vUv);
+      #else
           vec4 col = vec4(0.0);
           int samples = 0;
           for (int i = -1; i <= 1; i++){
@@ -82,6 +95,7 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
               }
           }
           gl_FragColor = col / float(samples);
+      #endif
       }
     `;
 
@@ -112,23 +126,27 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
 
 		function resize() {
 			if (rafId) return;
-			
+
 			rafId = requestAnimationFrame(() => {
 				if (!cachedRect) {
 					cachedRect = container.getBoundingClientRect();
 				}
-				
-				const scale = 1;
+
+				const scale = resolution;
 				const width = cachedRect.width;
 				const height = cachedRect.height;
-				
+
 				renderer.setSize(width * scale, height * scale);
 				const resUniform = program.uniforms.uResolution.value as Float32Array;
 				resUniform[0] = width * scale;
 				resUniform[1] = height * scale;
 				resUniform[2] = width / height;
-				
+				// The canvas renders small and is stretched back up by CSS.
+				gl.canvas.style.width = '100%';
+				gl.canvas.style.height = '100%';
+
 				rafId = null;
+				if (!animate) renderer.render({ scene: mesh });
 			});
 		}
 
@@ -138,7 +156,7 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
 				resize();
 			}
 		});
-		
+
 		resizeObserver.observe(container);
 		resize();
 
@@ -172,18 +190,41 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
 			container.addEventListener('touchmove', handleTouchMove);
 		}
 
-		let animationId: number;
+		let animationId = 0;
+		let visible = true;
 		function update(t: number) {
-			animationId = requestAnimationFrame(update);
+			animationId = 0;
+			if (!visible || document.hidden) return;
 			program.uniforms.uTime.value = t * 0.001 * speed;
 			renderer.render({ scene: mesh });
+			animationId = requestAnimationFrame(update);
 		}
-		animationId = requestAnimationFrame(update);
+		function start() {
+			if (animate && !animationId) animationId = requestAnimationFrame(update);
+		}
+
+		// Pause when scrolled out of view or the tab is in the background.
+		const intersection = new IntersectionObserver(([entry]) => {
+			visible = entry.isIntersecting;
+			start();
+		});
+		intersection.observe(container);
+		const onVisibility = () => start();
+		document.addEventListener('visibilitychange', onVisibility);
+
+		if (animate) {
+			start();
+		} else {
+			// A fixed moment in the pattern that reads well as a still.
+			program.uniforms.uTime.value = 2.4;
+		}
 
 		container.appendChild(gl.canvas);
 
 		return () => {
 			cancelAnimationFrame(animationId);
+			intersection.disconnect();
+			document.removeEventListener('visibilitychange', onVisibility);
 			if (rafId) {
 				cancelAnimationFrame(rafId);
 			}
@@ -197,7 +238,17 @@ export const LiquidChrome: React.FC<LiquidChromeProps> = ({
 			}
 			gl.getExtension('WEBGL_lose_context')?.loseContext();
 		};
-	}, [baseColor, speed, amplitude, frequencyX, frequencyY, interactive]);
+	}, [
+		baseColor,
+		speed,
+		amplitude,
+		frequencyX,
+		frequencyY,
+		interactive,
+		resolution,
+		supersample,
+		animate,
+	]);
 
 	return <div ref={containerRef} className='liquidChrome-container' {...props} />;
 };

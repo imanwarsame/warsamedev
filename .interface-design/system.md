@@ -1,76 +1,63 @@
 ﻿# Design System: Iman Warsame Portfolio
 
 ## Direction
-Innovation at the intersection of product, software, and civil engineering. Charged, expressive, forward-looking. Not a template, but a portfolio that feels like an innovation studio built it.
+Premium, calm, confident. A technical product lead who is also a chartered civil engineer and a hands-on developer. Fewer elements, better executed. Depth is used with restraint: one signature 3D moment, soft layered shadows, subtle pointer and scroll response.
 
-## Palette
+## Narrative
+Home: Hero, 01 Selected work, 02 Credentials, 03 Contact. Everything else (side projects, writing, reading, photography) lives on `/more`.
 
-### Dark mode
-- Base (default bg): `#070d1f` - deep space
-- Paper (alternating bg): `#0e1628` - deep navy
-- Accent (indigo): `#818cf8`
-- Accent (amber): `#fbbf24`
-- Accent (cyan): `#22d3ee`
-- Text primary: `#f8faff`
-- Text secondary: `#94a3b8`
-- Text muted: `#64748b`
-- Border: `rgba(99, 102, 241, 0.15)`
+## Tokens
+All colours, shadows and spacing are CSS variables in `src/styles.css`, keyed on Mantine's `data-mantine-color-scheme`. Use the variables, not hex values.
 
-### Light mode
-- Base (default bg): `#f0f4ff` - cool off-white
-- Paper (alternating bg): `#ffffff`
-- Accent (indigo): `#4f46e5`
-- Accent (amber): `#f59e0b`
-- Accent (cyan): `#06b6d4`
-- Text primary: `#0f172a`
-- Text secondary: `#475569`
-- Text muted: `#94a3b8`
-- Border: `rgba(79, 70, 229, 0.12)`
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#f4f3fb` | `#070d1f` | page |
+| `--bg-elev` | `#ffffff` | `#0e1628` | cards, form, proof strip |
+| `--bg-tint` | `#ecebf8` | `#0b1225` | Credentials band, media wells |
+| `--ink` | `#0f1222` | `#f4f5ff` | headings, primary text |
+| `--ink-2` | `#464a62` | `#b4bbd0` | body text (7:1 or better) |
+| `--ink-3` | `#5c6079` | `#8f97b0` | meta, labels (4.5:1 or better) |
+| `--accent` | `#4f46e5` | `#a5b4fc` | metrics, links, active states |
 
-## Depth Strategy
-Surface color shifts only. No shadows. Alternating section backgrounds create rhythm:
-- Hero, Technologies, Books: default bg
-- About, Projects, Contact: paper bg
+Shadows: `--shadow-1` (rest) and `--shadow-2` (hover). Both are layered: a tight contact shadow plus a long, faint ambient one.
 
 ## Typography
-- Font: Poppins (already installed)
-- Headings: `font-weight: 800`, `letter-spacing: -0.02em`, `line-height: 1.1`
-- Name/hero: `clamp(4rem, 9vw, 7.5rem)`, last name in `accent` color
-- Section intro text: `font-size: lg`, `line-height: 1.7`, `max-width: 680px`
+- Display: Poppins 500 to 700. Body: Inter 400 to 600. Real weights are imported in `theme.tsx`.
+- Hero name: `clamp(3rem, ..., 6.25rem)`, weight 600, tracking -0.04em.
+- Section titles: `clamp(1.875rem, ..., 3.25rem)`, weight 600, tracking -0.025em, `text-wrap: balance`.
+- Copy: left-aligned, at most two or three short lines per block, measure 30 to 40ch.
+- Eyebrow: 12px, 600, 0.14em tracking, uppercase, accent, with a numbered index (`01`).
+- No em dashes in copy.
 
-## Spacing
-Base 8px. Scale: 8, 12, 16, 24, 32, 48, 64, 96.
+## Layout
+- Mobile-first. `.shell` is `min(100% - 2 * gutter, 1200px)`; gutter is 20px on phones, 40px from 768px.
+- Section rhythm: `--section-y` = `clamp(4.5rem, ..., 8rem)`.
+- Desktop compositions open up at 960px (nav links, feature rows side by side, hero 3D to the right).
 
-## Section Header Pattern
-Replace generic Badge with `SectionLabel` component (`src/components/ui/SectionLabel.tsx`):
-- Small mono label: `01 / ABOUT` style
-- Sequence: 01 About, 02 Stack, 03 Work, 04 Reading, 05 Connect
+## Hero
+Three depth layers moved by the `--p` scroll variable: liquid chrome (slowest), the 3D bridge, then the text (fastest, fading). A veil gradient calms the chrome and guarantees contrast.
 
-## Scroll Element Names
-- `about_element` - About section
-- `projects_element` - Projects section
-- `contact_element` - Contact section
+The bridge (`src/components/structure`) is one geometry rendered two ways:
+- Live: `ogl` WebGL lines that construct themselves, then follow the cursor and scroll. Code-split and requested on idle.
+- Static SVG of the same geometry for reduced motion, low-power devices (save-data, under 4 GB memory or under 4 cores) and no WebGL.
 
-## Card Hover Pattern
-Signature hover: `border-color` transitions to accent. No `translateY`. No movement.
-```tsx
-onMouseEnter={(e) => { e.currentTarget.style.borderColor = accent; }}
-onMouseLeave={(e) => { e.currentTarget.style.borderColor = border; }}
-```
+The role line keeps the scramble reveal. `DecryptedText` always exposes the real text to screen readers, reserves layout, skips the scramble with reduced motion, and restores the real text on every exit path.
 
-## Discipline Grid (About)
-Three disciplines as a bare CSS grid with `border-top` and `border-right` separators. No Paper backgrounds. Just thin indigo-tinted borders, padding, and content.
+## Work
+- First two flagships: large feature rows (media 7/12, text 5/12, alternating). The rest: three-column cards.
+- Every flagship has `outcome`, `role` and one `metric` in `ProjectsData.tsx`. Set `featured: true` for between three and five projects.
+- Confidential work uses `visual` (runway, timeline, retaining-wall) instead of screenshots.
+- `liveEmbed` loads a demo inline on request (768px and up). `loopVideo` plays a short muted clip in place of the still.
 
-## Projects Layout
-- First 2 projects: `SimpleGrid cols={{ base: 1, sm: 2 }}` with `featured` prop (280px image, title shown in content, 3-line description)
-- Remaining: `SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}` compact (180px image, no title in content)
+## Interaction
+- Cards tilt up to 4 degrees towards a fine pointer, lift 4px and catch a soft highlight (`TiltCard`). Nothing happens on touch devices or with reduced motion.
+- Sections fade up once on entering the viewport (`Reveal`, CSS only).
+- Touch targets are 44px minimum; menu rows are 52px.
 
-## Contact Layout
-Two-column: left 5/12 (info + social links as plain `<a>` tags), right 7/12 (form bare, no Paper wrapper). Footer: simple copyright below a thin border.
+## Navigation
+Floating glass pill. Background is 86% opaque on phones (and once scrolled on desktop) so content never shows through. Links: Work, Credentials (scroll), Writing, More (routes), plus the "Get in touch" primary button. Active state comes from a scrollspy on home and from the route elsewhere (`aria-current="page"`). Below 960px the links move into a disclosure menu.
 
-## LiquidChrome Colors
-- Dark: `[0.04, 0.05, 0.13]`
-- Light: `[0.88, 0.9, 0.98]`
-
-## Navbar
-Floating glass pill. Desktop shows: About / Work / Contact (scroll) + Articles (route). Mobile shows: Articles + dark toggle only. Scroll links use `scroller.scrollTo()` from `react-scroll`.
+## Performance
+- The liquid chrome renders at 0.5 (phones) or 0.7 (desktop) resolution with no supersampling, and pauses when off-screen or the tab is hidden.
+- The emailjs SDK loads on form submit.
+- With reduced motion, the chrome is a single still frame and all transforms are disabled.

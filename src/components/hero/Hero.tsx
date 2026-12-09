@@ -1,224 +1,130 @@
-import {
-	Container,
-	Title,
-	Text,
-	Button,
-	Group,
-	Box,
-	Stack,
-	useMantineTheme,
-	ActionIcon,
-	useMantineColorScheme,
-} from '@mantine/core';
-import { IconBrandGithub, IconBrandLinkedin, IconMail, IconDownload } from '@tabler/icons-react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useMantineColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
+import { IconArrowDown, IconDownload } from '@tabler/icons-react';
 import DecryptedText from '../decryptedText/DecryptedText';
-import Lottie from 'lottie-react';
-import animatedScrollDark from '../../assets/scroll-down-dark.json';
-import animatedScrollLight from '../../assets/scroll-down-light.json';
 import LiquidChrome from '../liquidChrome/LiquidChrome';
-import { useMemo } from 'react';
-import { scroller } from 'react-scroll';
+import Structure from '../structure/Structure';
+import { useRichMotion } from '../../lib/capabilities';
+import { scrollToSection } from '../../lib/scroll';
 
+const roles = [
+	{ text: 'Technical Product Lead', speed: 50 },
+	{ text: 'Full Stack Developer', speed: 70 },
+	{ text: 'Chartered Civil Engineer', speed: 80 },
+];
+
+/**
+ * Three depth layers, each moving at its own rate as you scroll:
+ * the liquid-chrome backdrop (slowest), the 3D bridge, then the text (fastest, fading).
+ * Scroll progress is written to the `--p` CSS variable; styles.css does the rest.
+ */
 export default function Hero() {
-	const theme = useMantineTheme();
 	const { colorScheme } = useMantineColorScheme();
-	const isMobile = useMediaQuery('(max-width: 768px)');
+	const dark = colorScheme === 'dark';
+	const rich = useRichMotion();
+	const small = useMediaQuery('(max-width: 767px)', true, { getInitialValueInEffect: false });
+	const heroRef = useRef<HTMLElement>(null);
+	const progress = useRef(0);
 
-	// Memoize colours to prevent unnecessary recalculations
-	const threadsColour: [number, number, number] = useMemo(
-		() => (colorScheme === 'dark' ? [0.04, 0.07, 0.16] : [0.7, 0.7, 0.9]),
-		[colorScheme],
+	const chromeColour: [number, number, number] = useMemo(
+		() => (dark ? [0.04, 0.07, 0.16] : [0.7, 0.7, 0.9]),
+		[dark],
 	);
+	const lineColour: [number, number, number] = dark ? [0.82, 0.84, 1] : [0.24, 0.2, 0.72];
 
-	// Memoize social links array
-	const socialLinks = useMemo(
-		() => [
-			{ icon: IconBrandGithub, href: 'https://github.com/imanwarsame' },
-			{ icon: IconBrandLinkedin, href: 'https://linkedin.com/in/imanwarsame' },
-			{ icon: IconMail, href: 'mailto:iwarsame38@gmail.com' },
-		],
-		[],
-	);
+	useEffect(() => {
+		const el = heroRef.current;
+		if (!el) return;
+		let raf = 0;
+		const update = () => {
+			raf = 0;
+			const p = Math.min(1, Math.max(0, window.scrollY / (el.offsetHeight || 1)));
+			progress.current = p;
+			el.style.setProperty('--p', p.toFixed(4));
+		};
+		const onScroll = () => {
+			if (!raf) raf = requestAnimationFrame(update);
+		};
+		update();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			cancelAnimationFrame(raf);
+			window.removeEventListener('scroll', onScroll);
+		};
+	}, []);
 
 	return (
-		<Box
-			style={{
-				minHeight: '100vh',
-				width: '100vw',
-				position: 'relative',
-				overflow: 'hidden',
-				display: 'flex',
-				alignItems: 'center',
-				background:
-					colorScheme === 'dark' ? theme.other.background.default : theme.other.background.default,
-			}}
-		>
-			{/* Threads Background */}
-			<Box
-				style={{
-					position: 'absolute',
-					top: 0,
-					left: 0,
-					width: '100%',
-					height: '100%',
-					zIndex: 0,
-				}}
-			>
-				<LiquidChrome baseColor={threadsColour} speed={0.2} amplitude={0.5} interactive={false} />
-			</Box>
+		<section ref={heroRef} className='hero' id='top' aria-labelledby='hero-title'>
+			<div className='hero__layer hero__bg' aria-hidden='true'>
+				<LiquidChrome
+					baseColor={chromeColour}
+					speed={0.2}
+					amplitude={0.5}
+					interactive={false}
+					resolution={small ? 0.5 : 0.7}
+					supersample={false}
+					animate={rich}
+				/>
+			</div>
+			<div className='hero__layer hero__veil' aria-hidden='true' />
+			<div className='hero__layer hero__structure' aria-hidden='true'>
+				<Structure color={lineColour} gain={dark ? 1.9 : 1} getProgress={() => progress.current} />
+			</div>
 
-			<Container size='lg' style={{ position: 'relative', zIndex: 1 }}>
-				<Stack align='center' gap='xl' py={isMobile ? 60 : 80}>
-					{/* Main Title */}
-					<Title
-						order={1}
-						ta='center'
-						style={{
-							color: colorScheme === 'dark' ? '#ffffff' : '#0f172a',
-							fontSize: isMobile ? '3.5rem' : '6rem',
-							fontWeight: 800,
-							lineHeight: 1.05,
-							letterSpacing: '-0.02em',
+			<div className='shell hero__content'>
+				<p className='hero__eyebrow'>
+					<span className='hero__dot' aria-hidden='true' />
+					CEng MICE · Digital Rising Star 2023 · Copenhagen
+				</p>
+
+				<h1 className='hero__title' id='hero-title'>
+					Iman Warsame
+				</h1>
+
+				<p className='hero__roles'>
+					{roles.map((r) => (
+						<span className='hero__role' key={r.text}>
+							<DecryptedText
+								text={r.text}
+								animateOn='view'
+								speed={r.speed}
+								maxIterations={12}
+								sequential={true}
+								revealDirection='start'
+								useOriginalCharsOnly={true}
+							/>
+						</span>
+					))}
+				</p>
+
+				<p className='hero__lead'>
+					I take software for the built environment from first idea to production, and test it on
+					site.
+				</p>
+
+				<div className='hero__actions'>
+					<a
+						className='button button--primary'
+						href='#work'
+						onClick={(e) => {
+							if (scrollToSection('work')) e.preventDefault();
 						}}
 					>
-						Iman Warsame
-					</Title>
+						See selected work
+						<IconArrowDown size={18} aria-hidden='true' />
+					</a>
+					<a className='button button--ghost' href='/CV_Iman_Warsame.pdf' download>
+						<IconDownload size={18} aria-hidden='true' />
+						Download CV
+					</a>
+				</div>
+			</div>
 
-					{/* Role Text */}
-					<Text
-						size={isMobile ? 'lg' : 'xl'}
-						ta='center'
-						style={{
-							color: colorScheme === 'dark' ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.8)',
-							fontSize: isMobile ? '1.2rem' : '1.5rem',
-							fontWeight: 500,
-						}}
-					>
-						<DecryptedText
-							text='Technical Product Lead'
-							animateOn='view'
-							speed={50}
-							maxIterations={12}
-							sequential={true}
-							revealDirection='start'
-							useOriginalCharsOnly={true}
-						/>
-						{' | '}
-						<DecryptedText
-							text='Full Stack Developer'
-							animateOn='view'
-							speed={70}
-							maxIterations={12}
-							sequential={true}
-							revealDirection='start'
-							useOriginalCharsOnly={true}
-						/>
-						{' | '}
-						<DecryptedText
-							text='Chartered Civil Engineer'
-							animateOn='view'
-							speed={80}
-							maxIterations={12}
-							sequential={true}
-							revealDirection='start'
-							useOriginalCharsOnly={true}
-						/>
-					</Text>
-
-					{/* CTA Buttons */}
-					<Group justify='center' gap='md'>
-						<Button
-							size={isMobile ? 'md' : 'lg'}
-							variant={colorScheme === 'dark' ? 'white' : 'filled'}
-							color={colorScheme === 'dark' ? undefined : 'dark'}
-							leftSection={<IconMail size={20} />}
-							style={{
-								borderRadius: theme.radius.md,
-							}}
-							onClick={() => {
-								scroller.scrollTo('contact_element', {
-									duration: 800,
-									delay: 0,
-									smooth: 'easeInOutQuart',
-								});
-							}}
-						>
-							Get In Touch
-						</Button>
-						<Button
-							component='a'
-							href='/CV_Iman_Warsame.pdf'
-							download
-							size={isMobile ? 'md' : 'lg'}
-							variant='light'
-							color={colorScheme === 'dark' ? 'white' : 'dark'}
-							leftSection={<IconDownload size={20} />}
-							style={{
-								borderRadius: theme.radius.md,
-								backgroundColor:
-									colorScheme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
-								backdropFilter: 'blur(10px)',
-								border:
-									colorScheme === 'dark'
-										? '1px solid rgba(255,255,255,0.2)'
-										: '1px solid rgba(0,0,0,0.2)',
-							}}
-						>
-							Download CV
-						</Button>
-					</Group>
-				</Stack>
-			</Container>
-
-			{/* Bottom Section - Social Icons and Scroll Indicator */}
-			<Box
-				style={{
-					position: 'absolute',
-					bottom: '20px',
-					left: '50%',
-					transform: 'translateX(-50%)',
-					zIndex: 2,
-				}}
-			>
-				<Stack align='center' gap='sm'>
-					{/* Social Links */}
-					<Group justify='center' gap='md'>
-						{socialLinks.map((social, index) => (
-							<ActionIcon
-								key={index}
-								component='a'
-								href={social.href}
-								target='_blank'
-								rel='noopener noreferrer'
-								size='lg'
-								variant='light'
-								color={colorScheme === 'dark' ? 'white' : 'dark'}
-								style={{
-									backgroundColor:
-										colorScheme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)',
-									backdropFilter: 'blur(10px)',
-									border:
-										colorScheme === 'dark'
-											? '1px solid rgba(255,255,255,0.2)'
-											: '1px solid rgba(0,0,0,0.2)',
-									borderRadius: theme.radius.md,
-								}}
-							>
-								<social.icon size={20} />
-							</ActionIcon>
-						))}
-					</Group>
-
-					{/* Scroll Indicator */}
-					<Lottie
-						animationData={colorScheme === 'dark' ? animatedScrollLight : animatedScrollDark}
-						height={200}
-						width={200}
-						style={{ color: 'orange' }}
-					/>
-				</Stack>
-			</Box>
-		</Box>
+			<div className='hero__cue' aria-hidden='true'>
+				<span className='hero__cue-line' />
+				Scroll
+			</div>
+		</section>
 	);
 }
