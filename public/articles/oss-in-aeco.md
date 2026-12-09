@@ -4,7 +4,7 @@ Open Source Software (OSS) holds the promise to fundamentally transform how we d
 
 ### Accumulating Knowledge Rather Than Incremental Improvements
 
-One of the most compelling advantages of OSS is its ability to accumulate collective knowledge rather than repeated incremental improvements in isolation. In traditional software development within the AECO industry, proprietary solutions often lead to fragmented knowledge and duplicated efforts (carbon calculators cough cough). However, OSS encourages a snowball effect—every contribution, no matter how small, adds to a larger body of knowledge that everyone can access and build upon. This collaborative approach can significantly enhance the quality and efficiency of our tools and processes.
+One of the most compelling advantages of OSS is its ability to accumulate collective knowledge rather than repeated incremental improvements in isolation. In traditional software development within the AECO industry, proprietary solutions often lead to fragmented knowledge and duplicated efforts (carbon calculators cough cough). However, OSS encourages a snowball effect: every contribution, no matter how small, adds to a larger body of knowledge that everyone can access and build upon. This collaborative approach can significantly enhance the quality and efficiency of our tools and processes.
 
 ### Attracting Tech-Savvy Talent
 
@@ -16,7 +16,7 @@ Despite its benefits, OSS adoption in the AECO industry faces significant challe
 
 ### Learning from the Tech Industry
 
-The tech industry offers several excellent cases of successful OSS projects. Take JSON, for example—a lightweight format for data interchange that has become a global standard for information transfer on the web. If the AECO industry could open-source foundational standards like the Eurocodes, we would enable any engineer to use and build upon these standards effortlessly. Imagine the possibilities if we had an open-source finite element modelling software where engineers could develop custom modules for specific use cases, such as masonry or high-speed rail. This would reduce reliance on a few entrenched software firms, giving them a kick to improve faster and reduce prices, and democratise access to powerful tools.
+The tech industry offers several excellent cases of successful OSS projects. Take JSON, for example, a lightweight format for data interchange that has become a global standard for information transfer on the web. If the AECO industry could open-source foundational standards like the Eurocodes, we would enable any engineer to use and build upon these standards effortlessly. Imagine the possibilities if we had an open-source finite element modelling software where engineers could develop custom modules for specific use cases, such as masonry or high-speed rail. This would reduce reliance on a few entrenched software firms, giving them a kick to improve faster and reduce prices, and democratise access to powerful tools.
 
 ### Ownership and Community Engagement
 

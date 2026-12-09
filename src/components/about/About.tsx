@@ -37,7 +37,7 @@ export default function About() {
 			icon: IconUsers,
 			title: 'Technical Product Lead',
 			description:
-				'Driving product vision and technical direction from zero to one. I bridge engineering teams and business stakeholders — owning roadmaps, making architecture trade-offs, and ensuring every decision moves the product forward.',
+				'Driving product vision and technical direction from zero to one. I bridge engineering teams and business stakeholders, owning roadmaps, making architecture trade-offs, and ensuring every decision moves the product forward.',
 			color: 'green',
 			skills: [
 				'Product Strategy',
@@ -63,7 +63,7 @@ export default function About() {
 	];
 
 	const stats = [
-		{ label: 'Years Experience', value: 6, suffix: '+' },
+		{ label: 'Years Experience', value: 7, suffix: '+' },
 		{ label: 'Major Software Projects Delivered', value: 8, suffix: '+' },
 	];
 
@@ -104,7 +104,7 @@ export default function About() {
 						>
 							Hi! I&apos;m Iman, a technical leader who combines deep engineering expertise with
 							product intuition to build software that matters. My background spans full-stack
-							development, technical product leadership, and civil engineering — giving me a rare
+							development, technical product leadership, and civil engineering, giving me a rare
 							ability to move fast, ship well, and solve hard problems in the built environment.
 							I&apos;ve been honoured with the Digital Rising Star Award (New Civil Engineer
 							TechFest 2023) and have spoken at numerous industry events, including the Institution
@@ -272,7 +272,7 @@ export default function About() {
 							>
 								I care about building products that fundamentally change how the construction and
 								engineering industries operate. I thrive where technical depth and product ownership
-								intersect — where decisions matter, speed counts, and the work directly shapes what
+								intersect: where decisions matter, speed counts, and the work directly shapes what
 								gets shipped and the teams that ship it.
 							</Text>
 							<Stack align='center' gap='xs' mt='md'>

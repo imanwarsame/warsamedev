@@ -52,7 +52,7 @@ export default function MDPage({ fileName }: { fileName: string }) {
 
 	return (
 		<Box style={{ backgroundColor: bgColor, minHeight: '100vh' }}>
-			{/* Hero — full viewport height */}
+			{/* Hero: full viewport height */}
 			<Box
 				style={{
 					minHeight: '100vh',
