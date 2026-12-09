@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useInView, useMotionValue, useSpring } from 'motion/react';
+import { prefersReducedMotion } from '../../lib/capabilities';
 
 interface CountUpProps {
 	to: number;
@@ -61,6 +62,11 @@ export default function CountUp({
 
 	useEffect(() => {
 		if (isInView && startWhen) {
+			// With reduced motion, show the final number straight away.
+			if (prefersReducedMotion()) {
+				if (ref.current) ref.current.textContent = String(direction === 'down' ? from : to);
+				return;
+			}
 			if (typeof onStart === 'function') {
 				onStart();
 			}

@@ -1,100 +1,104 @@
 import { describe, expect, test, vi } from 'vitest';
-import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import { render } from '../../test-utils';
 import Projects from '../projects/Projects';
 
-// Mock the projects data
-vi.mock('../projects/ProjectsData', () => ({
-	projects: [
+vi.mock('../projects/ProjectsData', () => {
+	const featuredProjects = [
 		{
-			id: 1,
 			title: 'GPI Designer',
-			imageUrl: '/test-image-1.png',
-			description: 'This is a test project description',
-			technologies: ['React', 'TypeScript', 'Vite'],
-			webLink: 'https://test-project-1.com',
-			githubLink: 'https://github.com/test/project-1',
+			featured: true,
+			category: '3D configurator',
+			imageUrl: '/gpi.png',
+			outcome: 'Reps design a deck in 3D.',
+			role: 'Delivery lead',
+			metric: { value: 'Live', label: 'in production' },
+			description: 'Decking configurator.',
+			technologies: ['React', 'Three.js'],
+			webLink: 'https://example.com/gpi',
+			githubLink: null,
 			videoUrl: null,
 		},
 		{
-			id: 2,
-			title: 'Garviz',
-			imageUrl: '/test-image-2.png',
-			description: 'Another test project',
-			technologies: ['React', 'MUI', 'TypeScript'],
-			webLink: 'https://test-project-2.com',
-			githubLink: 'https://github.com/test/project-2',
+			title: 'Track the Tube',
+			featured: true,
+			imageUrl: '/tube.png',
+			liveEmbed: 'https://example.com/tube',
+			metric: { value: '11 lines', label: 'live' },
+			webLink: 'https://example.com/tube',
+			githubLink: 'https://github.com/test/tube',
 			videoUrl: null,
 		},
-	],
-}));
+		{
+			title: 'AirPave',
+			featured: true,
+			imageUrl: null,
+			visual: 'runway',
+			confidential: true,
+			metric: { value: '5 products', label: 'in the portfolio' },
+			role: 'Technical product lead',
+			videoUrl: null,
+		},
+		{
+			title: 'HS2',
+			featured: true,
+			imageUrl: '/hs2.png',
+			webLink: 'https://example.com/hs2',
+			linkLabel: 'BBC News feature',
+			metric: { value: '£3m+', label: 'of engineering work' },
+			videoUrl: null,
+		},
+	];
+	return { featuredProjects, projects: featuredProjects, moreProjects: [] };
+});
 
-describe('Projects Component', () => {
-	test('should render section title', () => {
+describe('Projects (Selected work)', () => {
+	test('renders the section heading', () => {
 		render(<Projects />);
-
-		expect(screen.getByText('Projects')).toBeDefined();
+		expect(screen.getByRole('heading', { level: 2, name: /Products I’ve led/ })).toBeDefined();
 	});
 
-	test('should render section badge', () => {
+	test('shows every flagship with its metric', () => {
 		render(<Projects />);
-
-		const badge = screen.getByText('Projects');
-		expect(badge.closest('.mantine-Badge-root')).toBeDefined();
+		for (const title of ['GPI Designer', 'Track the Tube', 'AirPave', 'HS2']) {
+			expect(screen.getByRole('heading', { name: title })).toBeDefined();
+		}
+		for (const metric of ['Live', '11 lines', '5 products', '£3m+']) {
+			expect(screen.getByText(metric)).toBeDefined();
+		}
 	});
 
-	test('should render main heading', () => {
+	test('uses an anonymised illustration for confidential work', () => {
 		render(<Projects />);
-
-		expect(screen.getByText('Featured Work')).toBeDefined();
+		expect(screen.getByRole('img', { name: 'Illustration for AirPave' })).toBeDefined();
+		expect(screen.queryByAltText('AirPave screenshot')).toBeNull();
 	});
 
-	test('should render project cards', async () => {
+	test('loads the live demo only on request', () => {
 		render(<Projects />);
-
-		await waitFor(() => {
-			expect(screen.getByAltText('GPI Designer')).toBeDefined();
-			expect(screen.getByAltText('Garviz')).toBeDefined();
-		});
+		expect(document.querySelector('iframe')).toBeNull();
+		fireEvent.click(screen.getByRole('button', { name: /Try it live/ }));
+		expect(screen.getByTitle('Track the Tube, live demo')).toBeDefined();
 	});
 
-	test('should display technology badges', async () => {
+	test('labels non-product links honestly', () => {
 		render(<Projects />);
-
-		await waitFor(() => {
-			expect(screen.getAllByText('React')).toHaveLength(2); // React appears in both projects
-			expect(screen.getAllByText('TypeScript')).toHaveLength(2); // TypeScript appears in both projects
-			expect(screen.getByText('Vite')).toBeDefined(); // Vite only appears in first project
-		});
+		expect(screen.getByRole('link', { name: /BBC News feature/ }).getAttribute('href')).toBe(
+			'https://example.com/hs2',
+		);
 	});
 
-	test('should open project modal when project is clicked', async () => {
+	test('links to code and live sites', () => {
 		render(<Projects />);
-
-		await waitFor(() => {
-			const projectCard = screen.getByAltText('GPI Designer').closest('.mantine-Paper-root');
-			expect(projectCard).toBeDefined();
-
-			if (projectCard) {
-				fireEvent.click(projectCard);
-			}
-		});
+		const hrefs = screen.getAllByRole('link').map((l) => l.getAttribute('href'));
+		expect(hrefs).toContain('https://github.com/test/tube');
+		expect(hrefs).toContain('https://example.com/gpi');
+		expect(hrefs).toContain('/more');
 	});
 
-	test('should render project links', async () => {
+	test('opens project details', () => {
 		render(<Projects />);
-
-		await waitFor(() => {
-			const webLinks = screen.getAllByRole('link');
-			const hasGithubLink = webLinks.some((link) =>
-				link.getAttribute('href')?.includes('github.com'),
-			);
-			const hasWebLink = webLinks.some((link) =>
-				link.getAttribute('href')?.includes('test-project'),
-			);
-
-			expect(hasGithubLink).toBe(true);
-			expect(hasWebLink).toBe(true);
-		});
+		fireEvent.click(screen.getByRole('button', { name: 'Open details for GPI Designer' }));
+		expect(screen.getByText('Decking configurator.')).toBeDefined();
 	});
 });

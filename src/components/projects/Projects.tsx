@@ -1,70 +1,152 @@
+import { Modal, Badge, Group } from '@mantine/core';
 import {
-	Container,
-	Title,
-	Text,
-	Paper,
-	Image,
-	Badge,
-	Group,
-	ActionIcon,
-	Box,
-	Stack,
-	Button,
-	Modal,
-	useMantineTheme,
-	Overlay,
-} from '@mantine/core';
-import {
-	IconExternalLink,
+	IconArrowUpRight,
 	IconBrandGithub,
-	IconEye,
 	IconX,
 	IconPlayerPlay,
-	IconBrandYoutube,
+	IconArrowsMaximize,
 } from '@tabler/icons-react';
-import { useRef, useState } from 'react';
-import { useMediaQuery, useDisclosure } from '@mantine/hooks';
-import { projects } from './ProjectsData';
-import { useDevStore } from '../../store';
-import { v4 as uuidv4 } from 'uuid';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { featuredProjects } from './ProjectsData';
+import AbstractVisual from './AbstractVisual';
+import type { VisualKind } from './AbstractVisual';
+import TiltCard from '../ui/TiltCard';
+import Reveal from '../ui/Reveal';
+import SectionHeader from '../ui/SectionHeader';
 
 export interface Project {
 	title: string;
 	imageUrl: string | null;
 	webLink?: string | null;
+	/** Text for the web link when it is not a live product, e.g. "Read on BBC News" */
+	linkLabel?: string;
 	githubLink?: string | null;
 	description?: string;
 	technologies?: string[];
-	/** Video URL - supports both local video files (e.g., '/videos/demo.mp4') and YouTube URLs (e.g., 'https://www.youtube.com/watch?v=VIDEO_ID') */
+	/** Video URL: a local mp4 or a YouTube link, shown in the details dialog */
 	videoUrl?: string | null;
+	/** Shown in Selected Work on the home page */
+	featured?: boolean;
+	/** Short kicker, e.g. "3D configurator · Client product" */
+	category?: string;
+	/** One or two short lines: what changed because this exists */
+	outcome?: string;
+	/** My role, in a few words */
+	role?: string;
+	/** One concrete figure */
+	metric?: { value: string; label: string };
+	/** Abstract illustration in place of a screenshot, for confidential work */
+	visual?: VisualKind;
+	confidential?: boolean;
+	/** Short muted loop played in place of the still image */
+	loopVideo?: string | null;
+	/** URL that can be loaded inline as a live demo */
+	liveEmbed?: string | null;
 }
 
-// Helper functions for video handling
-const isYouTubeUrl = (url: string): boolean => {
-	return url.includes('youtube.com') || url.includes('youtu.be');
-};
+const isYouTubeUrl = (url: string) => url.includes('youtube.com') || url.includes('youtu.be');
 
 const getYouTubeEmbedUrl = (url: string): string => {
 	try {
-		// Handle different YouTube URL formats
 		if (url.includes('youtube.com/watch?v=')) {
-			const videoId = url.split('v=')[1]?.split('&')[0];
-			if (videoId) {
-				return `https://www.youtube.com/embed/${videoId}`;
-			}
+			const id = url.split('v=')[1]?.split('&')[0];
+			if (id) return `https://www.youtube-nocookie.com/embed/${id}`;
 		} else if (url.includes('youtu.be/')) {
-			const videoId = url.split('youtu.be/')[1]?.split('?')[0];
-			if (videoId) {
-				return `https://www.youtube.com/embed/${videoId}`;
-			}
-		} else if (url.includes('youtube.com/embed/')) {
-			return url; // Already in embed format
+			const id = url.split('youtu.be/')[1]?.split('?')[0];
+			if (id) return `https://www.youtube-nocookie.com/embed/${id}`;
 		}
-	} catch (error) {
-		console.warn('Failed to parse YouTube URL:', url, error);
+	} catch {
+		// fall through
 	}
 	return url;
 };
+
+const isInternal = (href: string) => href.startsWith('/');
+
+/** Still, loop, or abstract illustration, in a fixed aspect ratio. */
+export function ProjectMedia({
+	project,
+	priority = false,
+}: {
+	project: Project;
+	priority?: boolean;
+}) {
+	if (project.visual) {
+		return <AbstractVisual kind={project.visual} label={`Illustration for ${project.title}`} />;
+	}
+	if (project.loopVideo) {
+		return (
+			<video
+				className='media__fill'
+				src={project.loopVideo}
+				poster={project.imageUrl ?? undefined}
+				muted
+				loop
+				playsInline
+				autoPlay
+				preload='none'
+				aria-label={`${project.title} in use`}
+			/>
+		);
+	}
+	if (project.imageUrl) {
+		return (
+			<img
+				className='media__fill'
+				src={project.imageUrl}
+				alt={`${project.title} screenshot`}
+				loading={priority ? 'eager' : 'lazy'}
+				decoding='async'
+				width={1200}
+				height={750}
+			/>
+		);
+	}
+	return <div className='media__fill media__empty'>{project.title}</div>;
+}
+
+export function ProjectLinks({
+	project,
+	compact = false,
+}: {
+	project: Project;
+	compact?: boolean;
+}) {
+	return (
+		<>
+			{project.webLink && (
+				<a
+					className={`link-pill ${compact ? 'link-pill--compact' : ''}`}
+					href={project.webLink}
+					{...(isInternal(project.webLink)
+						? {}
+						: { target: '_blank', rel: 'noopener noreferrer' })}
+					onClick={(e) => e.stopPropagation()}
+				>
+					{project.linkLabel ?? (isInternal(project.webLink) ? 'Open' : 'Visit live')}
+					<IconArrowUpRight size={16} aria-hidden='true' />
+					{!isInternal(project.webLink) && (
+						<span className='visually-hidden'> (opens in a new tab)</span>
+					)}
+				</a>
+			)}
+			{project.githubLink && (
+				<a
+					className={`link-pill link-pill--quiet ${compact ? 'link-pill--compact' : ''}`}
+					href={project.githubLink}
+					target='_blank'
+					rel='noopener noreferrer'
+					onClick={(e) => e.stopPropagation()}
+				>
+					<IconBrandGithub size={16} aria-hidden='true' />
+					Code
+					<span className='visually-hidden'> (opens in a new tab)</span>
+				</a>
+			)}
+		</>
+	);
+}
 
 interface ProjectDetailModalProps {
 	project: Project | null;
@@ -72,10 +154,7 @@ interface ProjectDetailModalProps {
 	onClose: () => void;
 }
 
-function ProjectDetailModal({ project, opened, onClose }: ProjectDetailModalProps) {
-	const theme = useMantineTheme();
-	const { darkMode } = useDevStore();
-
+export function ProjectDetailModal({ project, opened, onClose }: ProjectDetailModalProps) {
 	if (!project) return null;
 
 	return (
@@ -83,428 +162,255 @@ function ProjectDetailModal({ project, opened, onClose }: ProjectDetailModalProp
 			opened={opened}
 			onClose={onClose}
 			size='xl'
-			padding='xl'
+			padding={0}
+			radius='lg'
 			centered
 			withCloseButton={false}
-			zIndex={1000}
-			overlayProps={{
-				backgroundOpacity: 0.8,
-				blur: 3,
-			}}
+			zIndex={1200}
+			overlayProps={{ backgroundOpacity: 0.55, blur: 6 }}
+			classNames={{ content: 'detail' }}
+			aria-labelledby='project-detail-title'
 		>
-			<Box>
-				<Group justify='space-between' mb='lg'>
-					<Title order={2} size='h3'>
-						{project.title}
-					</Title>
-					<ActionIcon
-						variant='subtle'
-						color={darkMode ? 'white' : 'gray'}
-						onClick={onClose}
-						size='lg'
-					>
-						<IconX size={20} />
-					</ActionIcon>
-				</Group>
-
-				{/* Project Video/Image */}
-				<Box mb='lg' style={{ position: 'relative' }}>
-					{project.videoUrl ? (
-						<Box
-							style={{
-								position: 'relative',
-								paddingBottom: '56.25%',
-								height: 0,
-								overflow: 'hidden',
-							}}
-						>
-							{isYouTubeUrl(project.videoUrl) ? (
-								<iframe
-									src={getYouTubeEmbedUrl(project.videoUrl)}
-									title={project.title}
-									allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
-									allowFullScreen
-									style={{
-										position: 'absolute',
-										top: 0,
-										left: 0,
-										width: '100%',
-										height: '100%',
-										borderRadius: theme.radius.md,
-										border: 'none',
-									}}
-								/>
-							) : (
-								<video
-									controls
-									style={{
-										position: 'absolute',
-										top: 0,
-										left: 0,
-										width: '100%',
-										height: '100%',
-										borderRadius: theme.radius.md,
-									}}
-								>
-									<source src={project.videoUrl} type='video/mp4' />
-									Your browser does not support the video tag.
-								</video>
-							)}
-						</Box>
+			<div className='detail__media'>
+				{project.videoUrl ? (
+					isYouTubeUrl(project.videoUrl) ? (
+						<iframe
+							src={getYouTubeEmbedUrl(project.videoUrl)}
+							title={`${project.title} video`}
+							allow='accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+							allowFullScreen
+							loading='lazy'
+						/>
 					) : (
-						project.imageUrl && (
-							<Image src={project.imageUrl} alt={project.title} radius='md' h={300} fit='cover' />
-						)
-					)}
-				</Box>
+						<video controls preload='metadata' poster={project.imageUrl ?? undefined}>
+							<source src={project.videoUrl} type='video/mp4' />
+						</video>
+					)
+				) : (
+					<ProjectMedia project={project} priority />
+				)}
+			</div>
+			<div className='detail__body'>
+				<div className='detail__head'>
+					<div>
+						{project.category && <p className='kicker'>{project.category}</p>}
+						<h2 className='detail__title' id='project-detail-title'>
+							{project.title}
+						</h2>
+					</div>
+					<button className='icon-button' onClick={onClose} aria-label='Close project details'>
+						<IconX size={20} />
+					</button>
+				</div>
 
-				{/* Project Details */}
-				<Stack gap='md'>
-					<Text size='lg' style={{ lineHeight: 1.6 }}>
-						{project.description}
-					</Text>
-
-					{project.technologies && (
-						<Group gap='xs'>
-							{project.technologies.map((tech: string, index: number) => (
-								<Badge key={index} variant='light' size='md' color={darkMode ? 'indigo' : 'blue'}>
-									{tech}
-								</Badge>
-							))}
-						</Group>
-					)}
-
-					<Group gap='md' mt='lg'>
-						{project.webLink &&
-							(project.webLink.startsWith('/') ? (
-								<Button
-									component='a'
-									href={project.webLink}
-									leftSection={<IconExternalLink size={16} />}
-									variant='filled'
-									onClick={(e: React.MouseEvent) => {
-										e.preventDefault();
-										onClose();
-										window.location.href = project.webLink!;
-									}}
-								>
-									View
-								</Button>
-							) : (
-								<Button
-									component='a'
-									href={project.webLink}
-									target='_blank'
-									rel='noopener noreferrer'
-									leftSection={<IconExternalLink size={16} />}
-									variant='filled'
-								>
-									View Live
-								</Button>
-							))}
-						{project.githubLink && (
-							<Button
-								component='a'
-								href={project.githubLink}
-								target='_blank'
-								rel='noopener noreferrer'
-								leftSection={<IconBrandGithub size={16} />}
-								variant='outline'
-							>
-								View Code
-							</Button>
+				{(project.role || project.metric) && (
+					<dl className='facts'>
+						{project.role && (
+							<div>
+								<dt>Role</dt>
+								<dd>{project.role}</dd>
+							</div>
 						)}
+						{project.metric && (
+							<div>
+								<dt>Scale</dt>
+								<dd>
+									<strong>{project.metric.value}</strong> {project.metric.label}
+								</dd>
+							</div>
+						)}
+					</dl>
+				)}
+
+				{project.description && <p className='detail__text'>{project.description}</p>}
+
+				{project.technologies && (
+					<Group gap={6} mt='md'>
+						{project.technologies.map((tech) => (
+							<Badge key={tech} variant='outline' radius='sm' size='md' className='tech-badge'>
+								{tech}
+							</Badge>
+						))}
 					</Group>
-				</Stack>
-			</Box>
+				)}
+
+				<div className='detail__actions'>
+					<ProjectLinks project={project} />
+				</div>
+			</div>
 		</Modal>
 	);
 }
 
-export default function Projects() {
-	const theme = useMantineTheme();
-	const { darkMode } = useDevStore();
-	const ref = useRef<HTMLDivElement>(null);
-	const isMobile = useMediaQuery('(max-width: 768px)');
-	const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-	const [opened, { open, close }] = useDisclosure(false);
-
-	// Color schemes for projects without images
-	const projectColourSchemes = [
-		{
-			background: darkMode
-				? 'linear-gradient(135deg, #1e2a1e 0%, #334433 100%)'
-				: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)',
-			text: darkMode ? '#86efac' : '#166534',
-		},
-		{
-			background: darkMode
-				? 'linear-gradient(135deg, #1e2a2d 0%, #334a55 100%)'
-				: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
-			text: darkMode ? '#7dd3fc' : '#0c4a6e',
-		},
-		{
-			background: darkMode
-				? 'linear-gradient(135deg, #2d2a1e 0%, #4a4433 100%)'
-				: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
-			text: darkMode ? '#fbbf24' : '#92400e',
-		},
-		{
-			background: darkMode
-				? 'linear-gradient(135deg, #2a1e2d 0%, #443355 100%)'
-				: 'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)',
-			text: darkMode ? '#c084fc' : '#7c3aed',
-		},
-	];
-
-	const getProjectColourScheme = (projectTitle: string) => {
-		// Use a hash-like function to consistently assign colors based on project title
-		const hash = projectTitle.split('').reduce((a, b) => {
-			a = (a << 5) - a + b.charCodeAt(0);
-			return a & a;
-		}, 0);
-
-		const colorIndex = Math.abs(hash) % projectColourSchemes.length;
-		return projectColourSchemes[colorIndex];
-	};
-
-	const getBentoConfig = (index: number) =>
-		index < 2 ? { span: 3, imageH: 340 } : { span: 2, imageH: 200 };
-
-	const handleProjectClick = (project: Project) => {
-		setSelectedProject(project);
-		open();
-	};
+/** Large feature row: big media with an optional live demo, then outcome, role and metric. */
+function FeatureRow({
+	project,
+	index,
+	onOpen,
+}: {
+	project: Project;
+	index: number;
+	onOpen: (p: Project) => void;
+}) {
+	const [live, setLive] = useState(false);
 
 	return (
-		<Box
-			ref={ref}
-			py={isMobile ? 60 : 100}
-			style={{
-				width: '100vw',
-				background: darkMode ? theme.other.background.default : theme.other.background.default,
-			}}
-		>
-			<Container size='lg'>
-				{/* Section Header */}
-				<Stack align='center' gap='md' mb={60}>
-					<Badge size='lg' variant='light' color={darkMode ? 'cyan' : 'blue'}>
-						Projects
-					</Badge>
-					<Title
-						order={2}
-						size={isMobile ? 'h3' : 'h2'}
-						ta='center'
-						style={{
-							color: darkMode ? theme.other.text.primary : theme.other.text.primary,
-						}}
-					>
-						Featured Work
-					</Title>
-					<Text
-						size='lg'
-						ta='center'
-						maw={600}
-						style={{
-							color: darkMode ? theme.other.text.secondary : theme.other.text.secondary,
-							lineHeight: 1.6,
-						}}
-					>
-						A collection of projects showcasing my expertise in full-stack development, product
-						management, and engineering solutions.
-					</Text>
-				</Stack>
+		<Reveal as='article' className={`feature ${index % 2 ? 'feature--flip' : ''}`}>
+			<TiltCard className='feature__media media' max={3}>
+				{live && project.liveEmbed ? (
+					<>
+						<iframe
+							className='media__fill'
+							src={project.liveEmbed}
+							title={`${project.title}, live demo`}
+							loading='lazy'
+							sandbox='allow-scripts allow-same-origin allow-popups'
+						/>
+						<button className='media__chip' onClick={() => setLive(false)}>
+							<IconX size={14} aria-hidden='true' /> Close demo
+						</button>
+					</>
+				) : (
+					<>
+						<button
+							className='media__hit'
+							onClick={() => onOpen(project)}
+							aria-label={`Open details for ${project.title}`}
+						>
+							<ProjectMedia project={project} priority={index === 0} />
+						</button>
+						{project.liveEmbed && (
+							<button className='media__chip media__chip--live' onClick={() => setLive(true)}>
+								<IconPlayerPlay size={14} aria-hidden='true' /> Try it live
+							</button>
+						)}
+					</>
+				)}
+			</TiltCard>
 
-				{/* Projects Grid */}
-				<Box
-					style={{
-						display: 'grid',
-						gridTemplateColumns: isMobile ? '1fr' : 'repeat(6, 1fr)',
-						gap: isMobile ? '1rem' : '1.25rem',
-					}}
-				>
-					{projects.map((project, index) => {
-						const { span, imageH } = isMobile ? { span: 1, imageH: 200 } : getBentoConfig(index);
-						return (
-							<Paper
-								key={uuidv4()}
-								radius='lg'
-								style={{
-									gridColumn: `span ${span}`,
-									overflow: 'hidden',
-									cursor: 'pointer',
-									transition: 'all 0.3s ease',
-									background: darkMode ? theme.other.background.paper : theme.other.background.paper,
-									border: `1px solid ${
-										darkMode ? theme.other.border.light : theme.other.border.light
-									}`,
-								}}
-								onMouseEnter={(e) => {
-									e.currentTarget.style.transform = 'translateY(-4px)';
-								}}
-								onMouseLeave={(e) => {
-									e.currentTarget.style.transform = 'translateY(0)';
-								}}
-								onClick={() => handleProjectClick(project)}
-							>
-								{/* Project Image */}
-								<Box style={{ position: 'relative' }}>
-									{project.imageUrl ? (
-										<Image src={project.imageUrl} alt={project.title} h={imageH} fit='cover' />
-									) : (
-										(() => {
-											const colorScheme = getProjectColourScheme(project.title);
-											return (
-												<Box
-													h={imageH}
-													style={{
-														display: 'flex',
-														alignItems: 'center',
-														justifyContent: 'center',
-														background: colorScheme.background,
-														border: `1px solid ${
-															darkMode ? theme.other.border.light : theme.other.border.light
-														}`,
-													}}
-												>
-													<Title
-														order={1}
-														ta='center'
-														px='md'
-														style={{
-															color: colorScheme.text,
-															textShadow: darkMode
-																? '0 1px 2px rgba(0,0,0,0.3)'
-																: '0 1px 2px rgba(255,255,255,0.3)',
-														}}
-													>
-														{project.title}
-													</Title>
-												</Box>
-											);
-										})()
-									)}
-									<Overlay
-										color='#000'
-										opacity={0}
-										style={{
-											transition: 'opacity 0.3s ease',
-										}}
-									/>
-									<Box
-										style={{
-											position: 'absolute',
-											top: '50%',
-											left: '50%',
-											transform: 'translate(-50%, -50%)',
-											opacity: 0,
-											transition: 'opacity 0.3s ease',
-										}}
-									>
-										<ActionIcon
-											size='xl'
-											variant='filled'
-											color={darkMode ? 'white' : 'blue'}
-											style={{
-												borderRadius: '50%',
-											}}
-										>
-											<IconEye size={24} />
-										</ActionIcon>
-									</Box>
-								</Box>
+			<div className='feature__body'>
+				<p className='kicker'>
+					<span className='kicker__index'>{String(index + 1).padStart(2, '0')}</span>
+					{project.category}
+				</p>
+				<h3 className='feature__title'>{project.title}</h3>
+				{project.outcome && <p className='feature__outcome'>{project.outcome}</p>}
 
-								{/* Project Content */}
-								<Stack gap='sm' p='md'>
-									{project.description && (
-										<Text size='sm' c='dimmed' lineClamp={2} style={{ lineHeight: 1.5 }}>
-											{project.description}
-										</Text>
-									)}
+				<dl className='facts'>
+					{project.metric && (
+						<div className='facts__metric'>
+							<dt className='visually-hidden'>Scale</dt>
+							<dd>
+								<strong>{project.metric.value}</strong>
+								<span>{project.metric.label}</span>
+							</dd>
+						</div>
+					)}
+					{project.role && (
+						<div>
+							<dt>Role</dt>
+							<dd>{project.role}</dd>
+						</div>
+					)}
+				</dl>
 
-									{project.technologies && (
-										<Group gap='xs' mt='xs'>
-											{project.technologies.slice(0, 3).map((tech: string, techIndex: number) => (
-												<Badge
-													key={techIndex}
-													size='xs'
-													variant='outline'
-													color={darkMode ? 'lime' : 'blue'}
-												>
-													{tech}
-												</Badge>
-											))}
-											{project.technologies.length > 3 && (
-												<Badge size='xs' variant='outline' color={darkMode ? 'grape' : 'gray'}>
-													+{project.technologies.length - 3}
-												</Badge>
-											)}
-										</Group>
-									)}
+				<div className='feature__actions'>
+					<ProjectLinks project={project} />
+					<button className='link-pill link-pill--quiet' onClick={() => onOpen(project)}>
+						<IconArrowsMaximize size={16} aria-hidden='true' />
+						Details
+					</button>
+				</div>
+			</div>
+		</Reveal>
+	);
+}
 
-									{/* Action Buttons */}
-									<Group gap='xs' mt='md'>
-										{project.webLink &&
-											(project.webLink.startsWith('/') ? (
-												<ActionIcon
-													component='a'
-													href={project.webLink}
-													variant='light'
-													color={darkMode ? 'white' : 'blue'}
-													onClick={(e) => {
-														e.stopPropagation();
-													}}
-												>
-													<IconExternalLink size={16} />
-												</ActionIcon>
-											) : (
-												<ActionIcon
-													component='a'
-													href={project.webLink}
-													target='_blank'
-													rel='noopener noreferrer'
-													variant='light'
-													color={darkMode ? 'white' : 'blue'}
-													onClick={(e) => e.stopPropagation()}
-												>
-													<IconExternalLink size={16} />
-												</ActionIcon>
-											))}
-										{project.githubLink && (
-											<ActionIcon
-												component='a'
-												href={project.githubLink}
-												target='_blank'
-												rel='noopener noreferrer'
-												variant='light'
-												color={darkMode ? 'white' : 'gray'}
-												onClick={(e) => e.stopPropagation()}
-											>
-												<IconBrandGithub size={16} />
-											</ActionIcon>
-										)}
-										{project.videoUrl && (
-											<ActionIcon
-												variant='light'
-												color={isYouTubeUrl(project.videoUrl) ? 'red' : darkMode ? 'white' : 'green'}
-											>
-												{isYouTubeUrl(project.videoUrl) ? (
-													<IconBrandYoutube size={16} />
-												) : (
-													<IconPlayerPlay size={16} />
-												)}
-											</ActionIcon>
-										)}
-									</Group>
-								</Stack>
-							</Paper>
-						);
-					})}
-				</Box>
-			</Container>
+/** Compact card: used for the rest of the flagships and on the More page. */
+export function ProjectCard({
+	project,
+	onOpen,
+	showMetric = true,
+	delay = 0,
+}: {
+	project: Project;
+	onOpen: (p: Project) => void;
+	showMetric?: boolean;
+	delay?: number;
+}) {
+	return (
+		<Reveal className='card-wrap' delay={delay}>
+			<TiltCard as='article' className='card'>
+				<div className='card__media media'>
+					<ProjectMedia project={project} />
+				</div>
+				<div className='card__body'>
+					{project.category && <p className='kicker'>{project.category}</p>}
+					<h3 className='card__title'>
+						<button className='card__hit' onClick={() => onOpen(project)}>
+							{project.title}
+						</button>
+					</h3>
+					{showMetric && project.metric ? (
+						<p className='card__metric'>
+							<strong>{project.metric.value}</strong> {project.metric.label}
+						</p>
+					) : (
+						project.description && <p className='card__text'>{project.description}</p>
+					)}
+					{showMetric && project.role && <p className='card__role'>{project.role}</p>}
+					<div className='card__actions'>
+						<ProjectLinks project={project} compact />
+					</div>
+				</div>
+			</TiltCard>
+		</Reveal>
+	);
+}
 
-			{/* Project Detail Modal */}
-			<ProjectDetailModal project={selectedProject} opened={opened} onClose={close} />
-		</Box>
+export default function Projects() {
+	const [selected, setSelected] = useState<Project | null>(null);
+	const open = (p: Project) => setSelected(p);
+	// The first two lead as large rows; the rest sit in a grid beneath.
+	const lead = featuredProjects.slice(0, 2);
+	const rest = featuredProjects.slice(2);
+
+	return (
+		<section id='work' className='section' aria-labelledby='work-title'>
+			<div className='shell'>
+				<SectionHeader
+					id='work-title'
+					index='01'
+					label='Selected work'
+					title='Products I’ve led, engineered and shipped.'
+					intro='Five projects from seven years of delivery. Live, in use or under construction.'
+				/>
+
+				<div className='features'>
+					{lead.map((p, i) => (
+						<FeatureRow key={p.title} project={p} index={i} onOpen={open} />
+					))}
+				</div>
+
+				<div className='card-grid card-grid--3'>
+					{rest.map((p, i) => (
+						<ProjectCard key={p.title} project={p} onOpen={open} delay={i * 80} />
+					))}
+				</div>
+
+				<p className='section-more'>
+					<Link className='text-link' to='/more'>
+						Side projects, writing and more
+						<IconArrowUpRight size={16} aria-hidden='true' />
+					</Link>
+				</p>
+			</div>
+
+			<ProjectDetailModal
+				project={selected}
+				opened={!!selected}
+				onClose={() => setSelected(null)}
+			/>
+		</section>
 	);
 }

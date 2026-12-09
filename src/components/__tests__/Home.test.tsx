@@ -1,79 +1,24 @@
 import { describe, expect, test, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { render } from '../../test-utils';
 import Home from '../home/Home';
 
-// Mock all child components
-vi.mock('../hero/Hero', () => ({
-  default: () => <div data-testid="hero-mock">Hero Component</div>
+vi.mock('../hero/Hero', () => ({ default: () => <div data-testid='hero' /> }));
+vi.mock('../projects/Projects', () => ({ default: () => <div data-testid='projects' /> }));
+vi.mock('../credentials/Credentials', () => ({
+	default: () => <div data-testid='credentials' />,
 }));
+vi.mock('../contact/Contact', () => ({ default: () => <div data-testid='contact' /> }));
 
-vi.mock('../about/About', () => ({
-  default: () => <div data-testid="about-mock">About Component</div>
-}));
-
-vi.mock('../technologies/Technologies', () => ({
-  default: () => <div data-testid="technologies-mock">Technologies Component</div>
-}));
-
-vi.mock('../projects/Projects', () => ({
-  default: () => <div data-testid="projects-mock">Projects Component</div>
-}));
-
-vi.mock('../contact/Contact', () => ({
-  default: () => <div data-testid="contact-mock">Contact Component</div>
-}));
-
-describe('Home Component', () => {
-  test('should render all main sections', async () => {
-    render(<Home />);
-    
-    expect(screen.getByTestId('hero-mock')).toBeDefined();
-    
-    // Wait for lazy-loaded components to render
-    await waitFor(() => {
-      expect(screen.getByTestId('about-mock')).toBeDefined();
-    });
-    
-    await waitFor(() => {
-      expect(screen.getByTestId('technologies-mock')).toBeDefined();
-    });
-    
-    await waitFor(() => {
-      expect(screen.getByTestId('projects-mock')).toBeDefined();
-    });
-    
-    await waitFor(() => {
-      expect(screen.getByTestId('contact-mock')).toBeDefined();
-    });
-  });
-
-  test('should render components in correct order', async () => {
-    render(<Home />);
-    
-    expect(screen.getByTestId('hero-mock')).toBeDefined();
-    
-    // Wait for all lazy-loaded components to render
-    await waitFor(() => {
-      const components = [
-        screen.getByTestId('hero-mock'),
-        screen.getByTestId('about-mock'),
-        screen.getByTestId('technologies-mock'),
-        screen.getByTestId('projects-mock'),
-        screen.getByTestId('contact-mock')
-      ];
-
-      // Verify all components are present
-      components.forEach(component => {
-        expect(component).toBeDefined();
-      });
-    });
-  });
-
-  test('should have proper structure', () => {
-    const { container } = render(<Home />);
-    
-    // Check that the component renders without errors
-    expect(container.firstChild).toBeDefined();
-  });
+describe('Home', () => {
+	test('tells the story in order: hero, work, credentials, contact', () => {
+		render(<Home />);
+		const order = ['hero', 'projects', 'credentials', 'contact'].map((id) =>
+			screen.getByTestId(id),
+		);
+		for (let i = 1; i < order.length; i++) {
+			// DOCUMENT_POSITION_FOLLOWING = 4
+			expect(order[i - 1].compareDocumentPosition(order[i]) & 4).toBe(4);
+		}
+	});
 });

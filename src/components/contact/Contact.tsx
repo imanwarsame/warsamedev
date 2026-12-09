@@ -1,245 +1,169 @@
 import React, { useRef, useState } from 'react';
-import emailjs from '@emailjs/browser';
-import {
-	TextInput,
-	Button,
-	Box,
-	Grid,
-	Title,
-	Text,
-	Textarea,
-	Container,
-	Paper,
-	Stack,
-	Group,
-	ThemeIcon,
-	Badge,
-	useMantineTheme,
-} from '@mantine/core';
-import GlassIcons from '../glassIcons/GlassIcons';
+import { TextInput, Textarea, Button } from '@mantine/core';
 import {
 	IconMail,
 	IconBrandLinkedin,
 	IconBrandGithub,
 	IconSend,
 	IconCheck,
+	IconDownload,
 } from '@tabler/icons-react';
-import { Element } from 'react-scroll';
 import { notifications } from '@mantine/notifications';
-import { useMediaQuery } from '@mantine/hooks';
-import { useDevStore } from '../../store';
+import { Link } from 'react-router-dom';
+import Reveal from '../ui/Reveal';
+import SectionHeader from '../ui/SectionHeader';
+
+const EMAIL = 'iwarsame38@gmail.com';
+
+const channels = [
+	{ label: 'Email', value: EMAIL, href: `mailto:${EMAIL}`, icon: IconMail, external: false },
+	{
+		label: 'LinkedIn',
+		value: 'in/imanwarsame',
+		href: 'https://linkedin.com/in/imanwarsame',
+		icon: IconBrandLinkedin,
+		external: true,
+	},
+	{
+		label: 'GitHub',
+		value: 'imanwarsame',
+		href: 'https://github.com/imanwarsame',
+		icon: IconBrandGithub,
+		external: true,
+	},
+];
 
 export default function Contact() {
-	const theme = useMantineTheme();
-	const { darkMode } = useDevStore();
 	const form = useRef<HTMLFormElement>(null);
-	const ref = useRef<HTMLDivElement>(null);
-	const isMobile = useMediaQuery('(max-width: 768px)');
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const currentYear = new Date().getFullYear();
 
 	const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
+		if (!form.current) return;
 		setIsSubmitting(true);
 
-		if (form.current) {
-			try {
-				await emailjs.sendForm(
-					import.meta.env.VITE_EMAILJS_SRVCE_ID,
-					import.meta.env.VITE_EMAILJS_TPLTE_ID,
-					form.current,
-					import.meta.env.VITE_EMAILJS_PUB_KEY,
-				);
-
-				form.current?.reset();
-				notifications.show({
-					title: 'Message Sent!',
-					message: 'Thank you for reaching out. I will get back to you soon.',
-					color: 'green',
-					icon: <IconCheck size={16} />,
-				});
-			} catch (error) {
-				notifications.show({
-					title: 'Error',
-					message: 'Failed to send message. Please try again or contact me directly.',
-					color: 'red',
-				});
-			} finally {
-				setIsSubmitting(false);
-			}
+		try {
+			// Loaded on demand so the email SDK stays out of the initial page load.
+			const { sendForm } = await import('@emailjs/browser');
+			await sendForm(
+				import.meta.env.VITE_EMAILJS_SRVCE_ID,
+				import.meta.env.VITE_EMAILJS_TPLTE_ID,
+				form.current,
+				import.meta.env.VITE_EMAILJS_PUB_KEY,
+			);
+			form.current?.reset();
+			notifications.show({
+				title: 'Message sent',
+				message: 'Thanks for getting in touch. I’ll reply soon.',
+				color: 'green',
+				icon: <IconCheck size={16} />,
+			});
+		} catch {
+			notifications.show({
+				title: 'Message not sent',
+				message: `Something went wrong. Please try again, or email me at ${EMAIL}.`,
+				color: 'red',
+			});
+		} finally {
+			setIsSubmitting(false);
 		}
 	};
 
 	return (
-		<Element name='contact_element'>
-			<Box
-				ref={ref}
-				style={{
-					width: '100vw',
-					minHeight: '100vh',
-					background: darkMode ? theme.other.background.default : theme.other.background.default,
-					paddingTop: isMobile ? '120px' : '140px',
-					paddingBottom: '0',
-					marginBottom: '0',
-				}}
-			>
-				<Container size='lg'>
-					<Stack align='center' gap='md' mb={60}>
-						<Badge size='lg' variant='light' color={darkMode ? 'pink' : 'blue'}>
-							Contact
-						</Badge>
-						<Title
-							order={2}
-							size={isMobile ? 'h3' : 'h2'}
-							ta='center'
-							style={{
-								color: darkMode ? '#ffffff' : '#000000',
-							}}
-						>
-							Let&apos;s Work Together
-						</Title>
-						<Text
-							size='lg'
-							ta='center'
-							maw={600}
-							style={{
-								color: darkMode ? '#a0a0a0' : '#666666',
-								lineHeight: 1.6,
-							}}
-						>
-							Have a project in mind or want to discuss opportunities? I&apos;d love to hear from
-							you. Let&apos;s create something amazing together.
-						</Text>
-					</Stack>
-
-					{/* Contact Form */}
-					<Paper
-						p={isMobile ? 'lg' : 'xl'}
-						radius='lg'
-						style={{
-							background: darkMode ? theme.other.background.paper : theme.other.background.paper,
-							border: `1px solid ${
-								darkMode ? theme.other.border.light : theme.other.border.light
-							}`,
-						}}
-					>
-						<Stack gap='sm' justify='center'>
-							<Group justify='center' gap='sm'>
-								<ThemeIcon
-									size={60}
-									variant='light'
-									color={darkMode ? 'gray' : 'blue'}
-									radius='50%'
-									style={{
-										backgroundColor: darkMode ? 'rgba(255, 255, 255, 0.1)' : undefined,
-										color: darkMode ? '#ffffff' : undefined,
-									}}
-								>
-									<IconSend size={30} />
-								</ThemeIcon>
-								<Title
-									order={3}
-									ta='center'
-									style={{
-										color: darkMode ? '#ffffff' : '#000000',
-									}}
-								>
-									Send me a message
-								</Title>
-							</Group>
-
-							<form ref={form} onSubmit={sendEmail}>
-								<Stack gap='sm'>
-									<Grid>
-										<Grid.Col span={{ base: 12, md: 6 }}>
-											<TextInput
-												required
-												type='text'
-												name='user_name'
-												id='user_name'
-												label='Name'
-												placeholder='Your full name'
-												size='md'
-												radius='md'
-											/>
-										</Grid.Col>
-										<Grid.Col span={{ base: 12, md: 6 }}>
-											<TextInput
-												required
-												type='email'
-												name='user_email'
-												id='user_email'
-												label='Email'
-												placeholder='your@email.com'
-												size='md'
-												radius='md'
-											/>
-										</Grid.Col>
-									</Grid>
-
-									<Textarea
-										required
-										name='message'
-										id='message'
-										label='Message'
-										placeholder='Tell me about your project or just say hello...'
-										rows={6}
-										size='sm'
-										radius='md'
-									/>
-
-									<Group justify='center' mt='lg'>
-										<Button
-											type='submit'
-											size='lg'
-											leftSection={<IconSend size={20} />}
-											loading={isSubmitting}
-											style={{
-												borderRadius: theme.radius.md,
-											}}
-										>
-											{isSubmitting ? 'Sending...' : 'Send Message'}
-										</Button>
-									</Group>
-								</Stack>
-							</form>
-						</Stack>
-					</Paper>
-
-					{/* Footer */}
-					<Stack align='center' gap='md' mt={30} mb={0} pb={20}>
-						<GlassIcons
-							items={[
-								{
-									icon: <IconBrandGithub size={20} />,
-									color: 'indigo',
-									label: 'GitHub',
-									customClass: 'social-icon',
-									onClick: () => window.open('https://github.com/imanwarsame', '_blank'),
-								},
-								{
-									icon: <IconBrandLinkedin size={20} />,
-									color: 'blue',
-									label: 'LinkedIn',
-									customClass: 'social-icon',
-									onClick: () => window.open('https://linkedin.com/in/imanwarsame', '_blank'),
-								},
-								{
-									icon: <IconMail size={20} />,
-									color: 'purple',
-									label: 'Email',
-									customClass: 'social-icon',
-									onClick: () => window.open('mailto:iwarsame38@gmail.com', '_blank'),
-								},
-							]}
-							className='social-icons'
+		<section id='contact' className='section section--contact' aria-labelledby='contact-title'>
+			<div className='shell'>
+				<div className='contact'>
+					<div className='contact__intro'>
+						<SectionHeader
+							id='contact-title'
+							index='03'
+							label='Contact'
+							title='Let’s talk about what you’re building.'
+							intro='Hiring a product or engineering lead, or need a built-environment product taken from idea to launch? Tell me about it.'
 						/>
-						<Text size='sm' c='dimmed' ta='center'>
-							© {currentYear} Iman Warsame.
-						</Text>
-					</Stack>
-				</Container>
-			</Box>
-		</Element>
+
+						<ul className='channels'>
+							{channels.map((c) => (
+								<li key={c.label}>
+									<a
+										className='channel'
+										href={c.href}
+										{...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+									>
+										<c.icon size={20} stroke={1.6} aria-hidden='true' />
+										<span className='channel__label'>{c.label}</span>
+										<span className='channel__value'>{c.value}</span>
+										{c.external && <span className='visually-hidden'> (opens in a new tab)</span>}
+									</a>
+								</li>
+							))}
+							<li>
+								<a className='channel' href='/CV_Iman_Warsame.pdf' download>
+									<IconDownload size={20} stroke={1.6} aria-hidden='true' />
+									<span className='channel__label'>CV</span>
+									<span className='channel__value'>Download PDF</span>
+								</a>
+							</li>
+						</ul>
+					</div>
+
+					<Reveal className='contact__form'>
+						<form ref={form} onSubmit={sendEmail} aria-label='Send a message'>
+							<div className='form-row'>
+								<TextInput
+									required
+									type='text'
+									name='user_name'
+									id='user_name'
+									label='Name'
+									placeholder='Your name'
+									autoComplete='name'
+									size='md'
+								/>
+								<TextInput
+									required
+									type='email'
+									name='user_email'
+									id='user_email'
+									label='Email'
+									placeholder='you@company.com'
+									autoComplete='email'
+									size='md'
+								/>
+							</div>
+							<Textarea
+								required
+								name='message'
+								id='message'
+								label='Message'
+								placeholder='What are you working on?'
+								minRows={5}
+								autosize
+								size='md'
+							/>
+							<Button
+								type='submit'
+								size='md'
+								radius='xl'
+								className='button-primary'
+								rightSection={<IconSend size={18} aria-hidden='true' />}
+								loading={isSubmitting}
+							>
+								Send message
+							</Button>
+						</form>
+					</Reveal>
+				</div>
+
+				<footer className='footer'>
+					<p>© {currentYear} Iman Warsame · Copenhagen</p>
+					<nav aria-label='Footer'>
+						<Link to='/articles'>Writing</Link>
+						<Link to='/more'>More</Link>
+					</nav>
+				</footer>
+			</div>
+		</section>
 	);
 }

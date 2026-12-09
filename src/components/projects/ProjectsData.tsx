@@ -3,44 +3,135 @@ import Garviz from '../../assets/Projects/Garviz.webp';
 import EnergyPlanner from '../../assets/Projects/EnergyPlanner.webp';
 import HS2 from '../../assets/Projects/HS2.webp';
 import Genoa from '../../assets/Projects/Genoa.webp';
-import Conferences from '../../assets/Projects/Conferences.webp';
-import PhotographyPicture from '../../assets/Projects/Photography.webp';
 import EnergyPlannerVideo from '../../assets/Projects/EnergyPlanner.mp4';
 import HumanMaintenanceManual from '../../assets/Projects/HMM.webp';
 import TrackTheTube from '../../assets/Projects/TrackTheTube.webp';
-import { Project } from './Projects';
+import type { Project } from './Projects';
 
 /**
- * Projects data configuration
+ * Projects data.
  *
- * Video URL supports:
- * - Local video files: './assets/Projects/video.mp4'
- * - YouTube videos: 'https://www.youtube.com/watch?v=VIDEO_ID' or 'https://youtu.be/VIDEO_ID'
- * - Null: No video
+ * `featured: true` puts a project in Selected Work on the home page, in array order.
+ * Keep that to between three and five. Everything else appears on the /more page.
  *
- * The component will automatically detect the video type and render appropriately:
- * - YouTube videos: Embedded iframe with YouTube branding
- * - Local videos: HTML5 video player with controls
+ * Featured projects should have an `outcome`, a `role` and one `metric`.
+ * Confidential projects set `visual` to draw an abstract illustration instead of a screenshot.
+ *
+ * Media:
+ * - `imageUrl`: still preview.
+ * - `loopVideo`: optional short muted clip (mp4, a few seconds) that plays in place of the still.
+ * - `liveEmbed`: optional URL that can be loaded in place, inline, on larger screens.
+ * - `videoUrl`: longer video (local mp4 or YouTube) shown in the details dialog.
  */
 
 export const projects: Project[] = [
 	{
 		title: 'GPI Designer',
+		featured: true,
+		category: '3D configurator · Client product',
 		imageUrl: GPI,
 		webLink: 'https://designer.groundplug.dk/',
 		githubLink: null,
+		outcome:
+			'Sales reps design a deck in 3D and leave with quantities and drawings ready for the quote.',
+		role: 'Delivery lead and full-stack developer',
+		metric: { value: 'Live', label: 'in production with Ground Plug’s sales team' },
 		description:
-			'Three JS-based 3D web application for designing decking solutions with Ground Plug International&apos;s innovative foundation systems. Features real-time 3D rendering, quantity take offs for quotations, material optimisation, and drawing generation for GPI reps.',
-		technologies: ['React', 'TypeScript', 'Three.js', 'ASP.NET', 'C#', 'MUI', 'Vite'],
+			'A Three.js web app for designing decking on Ground Plug International’s foundation system. Real-time 3D design, quantity take-offs for quotations, material optimisation and drawing generation. I led delivery, owned client communication and requirements, and built across the React front end and ASP.NET Core back end.',
+		technologies: ['React', 'TypeScript', 'Three.js', 'ASP.NET Core', 'C#', 'MUI', 'Vite'],
 		videoUrl: null,
 	},
 	{
+		title: 'Track the Tube',
+		featured: true,
+		category: 'Live data map · Side project',
+		imageUrl: TrackTheTube,
+		webLink: 'https://trackthetube.warsame.dev/',
+		githubLink: 'https://github.com/imanwarsame/trackthetube',
+		liveEmbed: 'https://trackthetube.warsame.dev/',
+		outcome:
+			'Every London Underground train, live, gliding along the real track instead of jumping between stations.',
+		role: 'Solo: product, data model and engineering',
+		metric: { value: '11 lines', label: 'every Tube train, animated in real time' },
+		description:
+			'Turns TfL arrival predictions into train positions by matching each train to its route, then animating it between stations at the display frame rate. Includes live departure boards, line status and a follow-a-train mode.',
+		technologies: ['React', 'TypeScript', 'deck.gl', 'MapLibre', 'TfL API', 'Vite'],
+		videoUrl: null,
+	},
+	{
+		title: 'AirPave',
+		featured: true,
+		category: 'Asset management · Confidential',
+		imageUrl: null,
+		visual: 'runway',
+		confidential: true,
+		webLink: null,
+		githubLink: null,
+		outcome:
+			'Inspectors log pavement defects on site from a phone; airport owners get maintenance plans.',
+		role: 'Technical product lead and architect',
+		metric: { value: '5 products', label: 'in the transport asset portfolio I lead' },
+		description:
+			'An asset management system for airport pavements. Inspectors record defects on mobile devices; the platform plans maintenance and generates recommendations for airport owners. I architected and built it, and validated it in live operational environments. AirPave leads a portfolio I run that also includes Piksi, Raptor Web, SMART and RIMS. Details are confidential.',
+		technologies: [
+			'React',
+			'TypeScript',
+			'ASP.NET Core',
+			'C#',
+			'Mantine',
+			'SQL Server',
+			'Azure',
+			'Entity Framework',
+			'Entra ID',
+			'Mapbox',
+		],
+		videoUrl: null,
+	},
+	{
+		title: 'HS2',
+		featured: true,
+		category: 'High-speed rail · Infrastructure',
+		imageUrl: HS2,
+		webLink: 'https://www.bbc.com/news/articles/ce784xdg47do',
+		linkLabel: 'BBC News feature',
+		githubLink: null,
+		outcome:
+			'Ran Category III design checks and coordinated teams across several companies on section SL8.',
+		role: 'Assistant project manager and design checker',
+		metric: { value: '£3m+', label: 'of engineering work across ~40 assets' },
+		description:
+			'HS2 is the UK’s high-speed rail programme (£72bn to £98bn). As assistant project manager for SL8 I managed over £3m of engineering work across around 40 assets, with teams from several companies. I carried out Category III design checks, including the Carol Green rail underbridge (see video), and prototyped a web platform that brought scattered project data into a single source of truth.',
+		technologies: ['React', 'JavaScript', 'ASP.NET', 'C#', 'MongoDB', 'Azure'],
+		videoUrl:
+			'https://www.youtube.com/watch?v=Sl84gfVv5FA&list=PLQHXGU97P0FJ4cdR_sB669tRAv0f5em8_&index=1',
+	},
+	{
+		title: 'Port of Genoa Breakwater',
+		featured: true,
+		category: 'Maritime · Parametric design',
+		imageUrl: Genoa,
+		webLink:
+			'https://www.webuildgroup.com/en/projects/dams-hydroelectric-plants/genoa-s-new-breakwater/',
+		linkLabel: 'Project page',
+		githubLink: null,
+		outcome: 'Helped build the parametric design system for the breakwater’s concrete caissons.',
+		role: 'Parametric design engineer',
+		metric: { value: '€937m', label: 'Europe’s deepest breakwater' },
+		description:
+			'Genoa’s new breakwater will be the deepest in Europe and one of the deepest in the world, giving ultra-large ships direct access to the terminals and a wide turning basin. I contributed to the parametric design system for its concrete caissons.',
+		technologies: ['Sofistik', 'Parametric design'],
+		videoUrl: 'https://www.youtube.com/watch?v=CZL7jlurelY',
+	},
+
+	// More: shown on /more
+	{
 		title: 'Human Maintenance Manual',
+		category: 'AI health OS · Side project',
 		imageUrl: HumanMaintenanceManual,
 		webLink: null,
 		githubLink: 'https://github.com/imanwarsame/human-maintenance-manual',
 		description:
-			'AI-powered personal health OS built for a single user. Claude acts as the intelligence layer, writing daily meal plans and coaching notes, while the app handles logging for nutrition, hydration, activity, and recovery. Full-stack monorepo with an MCP server powering the Claude integration.',
+			'A personal health OS built for one user. Claude is the intelligence layer, writing daily meal plans and coaching notes; the app handles logging for nutrition, hydration, activity and recovery. A full-stack monorepo with an MCP server powering the Claude integration.',
 		technologies: [
 			'React',
 			'TypeScript',
@@ -53,63 +144,15 @@ export const projects: Project[] = [
 		videoUrl: null,
 	},
 	{
-		title: 'Track the Tube',
-		imageUrl: TrackTheTube,
-		webLink: 'https://trackthetube.warsame.dev/',
-		githubLink: 'https://github.com/imanwarsame/trackthetube',
-		description:
-			'Every London Underground train, live on the map, moving smoothly along the real track. Turns TfL arrival predictions into train positions by matching each train to its route and animating it between stations at the display frame rate. Includes live departure boards, line status and follow-a-train mode.',
-		technologies: ['React', 'TypeScript', 'deck.gl', 'MapLibre', 'TfL API', 'Vite'],
-		videoUrl: null,
-	},
-	{
-		title: 'Garviz',
-		imageUrl: Garviz,
-		webLink: 'https://garviz.netlify.app/',
-		githubLink: 'https://github.com/imanwarsame/garvizlanding',
-		description:
-			'Landing page for Garviz, a platform for gathering, visualising and analysing football data.',
-		technologies: ['React', 'MUI', 'TypeScript', 'Vite'],
-		videoUrl: null,
-	},
-	{
-		title: 'Energy Planner',
-		imageUrl: EnergyPlanner,
-		webLink: 'https://energy-planner.netlify.app/',
-		githubLink: 'https://github.com/imanwarsame/cityenergyplanner',
-		description:
-			'A web-based application to identify optimal locations for renewable energy installations in urban areas.',
-		technologies: ['TypeScript', 'React', 'MapBox', 'Mantine', 'Vite'],
-		videoUrl: EnergyPlannerVideo,
-	},
-	{
-		title: 'AirPave',
-		imageUrl: null,
-		webLink: null,
-		githubLink: null,
-		description:
-			'Asset management system for airport pavements, allows users to inspect and log defects on site using mobile devices. And plan maintenance activities and generate recommendations for airport owners. Confidential project.',
-		technologies: [
-			'React',
-			'TypeScript',
-			'ASP.NET',
-			'C#',
-			'Mantine',
-			'SQL Server',
-			'Azure',
-			'Entity Framework',
-			'OpenLayers',
-			'MapBox',
-		],
-		videoUrl: null,
-	},
-	{
 		title: 'LEAP',
+		category: 'Cost-benefit analysis · Confidential',
 		imageUrl: null,
+		visual: 'timeline',
+		confidential: true,
 		webLink: null,
 		githubLink: null,
 		description:
-			'LEAP is a web-based tool for cost benefit analyses centred around liveability and place indicators. Project controls integrated with Entra ID. Project timeline that stores snapshots every time a change is made. Advanced analysis on data such as sensitivity analyses and tipping point analyses. Confidential project.',
+			'A web tool for cost-benefit analysis built around liveability and place indicators. I led the team and owned client requirements. Features include project controls with Entra ID, a timeline that snapshots every change, and sensitivity and tipping-point analyses. Details are confidential.',
 		technologies: [
 			'React',
 			'TypeScript',
@@ -124,55 +167,49 @@ export const projects: Project[] = [
 	},
 	{
 		title: 'WASP',
+		category: 'Geotechnical design · Confidential',
 		imageUrl: null,
+		visual: 'retaining-wall',
+		confidential: true,
 		webLink: null,
 		githubLink: null,
 		description:
-			'WASP is a desktop application that integrates with Plaxis 2D. An application for automating the design of single and twin embedded retaining walls. Confidential project.',
-		technologies: ['Avalonia', 'C#', 'MVVM', 'Python'],
+			'A desktop app that automates the design of single and twin embedded retaining walls, integrated with PLAXIS 2D through Python. I led a team of three developers and owned budget and planning. Details are confidential.',
+		technologies: ['Avalonia', 'C#', 'MVVM', 'Python', 'PLAXIS'],
 		videoUrl: null,
 	},
 	{
-		title: 'HS2',
-		imageUrl: HS2,
-		webLink: 'https://www.bbc.com/news/articles/ce784xdg47do',
-		githubLink: null,
+		title: 'Energy Planner',
+		category: 'Urban energy · Side project',
+		imageUrl: EnergyPlanner,
+		webLink: 'https://energy-planner.netlify.app/',
+		githubLink: 'https://github.com/imanwarsame/cityenergyplanner',
 		description:
-			'HS2 is a high-speed rail project in the UK. I worked on several aspects including; cat III design checks of Carol Green Rail Underbridge (see video), assistnat project manager for SL8 managing > £3M worth of work and around 40 assets with teams across multiple companies, prototyping web based project management platform to manage disparate data sources and provide a single source of truth for the project team. Total project value £67-87 billion.',
-		technologies: ['React', 'JavaScript', 'ASP.NET', 'C#', 'MongoDB', 'Azure'],
-		videoUrl:
-			'https://www.youtube.com/watch?v=Sl84gfVv5FA&list=PLQHXGU97P0FJ4cdR_sB669tRAv0f5em8_&index=1',
+			'A web app that finds the best places for renewable energy installations in urban areas.',
+		technologies: ['TypeScript', 'React', 'Mapbox', 'Mantine', 'Vite'],
+		videoUrl: EnergyPlannerVideo,
 	},
 	{
-		title: 'Genoa Breakwater',
-		imageUrl: Genoa,
-		webLink:
-			'https://www.webuildgroup.com/en/projects/dams-hydroelectric-plants/genoa-s-new-breakwater/',
-		githubLink: null,
+		title: 'Garviz',
+		category: 'Landing page · Side project',
+		imageUrl: Garviz,
+		webLink: 'https://garviz.netlify.app/',
+		githubLink: 'https://github.com/imanwarsame/garvizlanding',
 		description:
-			'The Port of Genoa is building a new breakwater, which will be the deepest in Europe and one of the deepest in the world, designed to guarantee direct access to the terminal facilities and a wide turning basin for ultra-large ships. I contributed to the parametric design system for the concrete caissons. Total project value €937 million.',
-		technologies: ['Sofistik'],
-		videoUrl: 'https://www.youtube.com/watch?v=CZL7jlurelY',
-	},
-	{
-		title: 'Conferences',
-		imageUrl: Conferences,
-		webLink:
-			'https://speckle.systems/customer-stories/automating-engineering-design-with-speckle-at-ramboll/',
-		githubLink: null,
-		description:
-			'I have presented at several industry events including Shape to Fabrication, SpeckleCon, Institution of Civil Engineers, Institution of Structural Engineers, and Smart Manufacturing Week.',
-		technologies: ['Public Speaking', 'AEC Tech'],
-		videoUrl: 'https://www.youtube.com/watch?v=DDYjs0L6Maw',
-	},
-	{
-		title: 'Photography',
-		imageUrl: PhotographyPicture,
-		webLink: '/photography',
-		githubLink: null,
-		description:
-			'A curated collection of my photography work over the years. Moments captured through my lens across travels and everyday life.',
-		technologies: ['Photography'],
+			'Landing page for Garviz, a platform for gathering, visualising and analysing football data.',
+		technologies: ['React', 'MUI', 'TypeScript', 'Vite'],
 		videoUrl: null,
 	},
 ];
+
+export const featuredProjects = projects.filter((p) => p.featured);
+export const moreProjects = projects.filter((p) => !p.featured);
+
+/** Talks, shown in Credentials. */
+export const speaking = {
+	primary: ['Institution of Civil Engineers', 'SpeckleCon', 'Shape to Fabrication'],
+	secondary: ['Institution of Structural Engineers', 'Smart Manufacturing Week'],
+	talkUrl: 'https://www.youtube.com/watch?v=DDYjs0L6Maw',
+	storyUrl:
+		'https://speckle.systems/customer-stories/automating-engineering-design-with-speckle-at-ramboll/',
+};

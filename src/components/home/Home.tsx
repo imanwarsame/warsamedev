@@ -1,45 +1,30 @@
-import { Box, Stack } from '@mantine/core';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Hero from '../hero/Hero';
-import { lazy, Suspense } from 'react';
+import Projects from '../projects/Projects';
+import Credentials from '../credentials/Credentials';
+import Contact from '../contact/Contact';
 
-// Lazy load non-critical sections
-const About = lazy(() => import('../about/About'));
-const Technologies = lazy(() => import('../technologies/Technologies'));
-const Books = lazy(() => import('../books/Books'));
-const Projects = lazy(() => import('../projects/Projects'));
-const Contact = lazy(() => import('../contact/Contact'));
-
+/**
+ * The main story: Hero, Selected Work, Credentials, Contact.
+ * Lower-priority material lives on /more.
+ */
 export default function Home() {
+	const { hash } = useLocation();
+
+	// Arriving from another page with a section hash (e.g. /#contact): jump to it.
+	useEffect(() => {
+		if (!hash) return;
+		const el = document.getElementById(hash.slice(1));
+		if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+	}, [hash]);
+
 	return (
-		<div style={{ width: '100%' }}>
-			<Box
-				style={{
-					width: '100vw',
-					flexGrow: 1,
-					transform: 'translateZ(0)',
-					WebkitOverflowScrolling: 'touch',
-					overflow: 'hidden',
-				}}
-			>
-				<Stack gap={0} style={{ width: '100%' }}>
-					<Hero />
-					<Suspense fallback={<div style={{ minHeight: '50vh' }} />}>
-						<About />
-					</Suspense>
-					<Suspense fallback={<div style={{ minHeight: '50vh' }} />}>
-						<Technologies />
-					</Suspense>
-					<Suspense fallback={<div style={{ minHeight: '50vh' }} />}>
-						<Projects />
-					</Suspense>
-					<Suspense fallback={<div style={{ minHeight: '50vh' }} />}>
-						<Books />
-					</Suspense>
-					<Suspense fallback={<div style={{ minHeight: '50vh' }} />}>
-						<Contact />
-					</Suspense>
-				</Stack>
-			</Box>
-		</div>
+		<main className='home'>
+			<Hero />
+			<Projects />
+			<Credentials />
+			<Contact />
+		</main>
 	);
 }
