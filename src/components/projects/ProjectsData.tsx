@@ -40,7 +40,7 @@ export const projects: Project[] = [
 		webLink: null,
 		githubLink: 'https://github.com/imanwarsame/human-maintenance-manual',
 		description:
-			'AI-powered personal health OS built for a single user. Claude acts as the intelligence layer — writing daily meal plans and coaching notes — while the app handles logging for nutrition, hydration, activity, and recovery. Full-stack monorepo with an MCP server powering the Claude integration.',
+			'AI-powered personal health OS built for a single user. Claude acts as the intelligence layer, writing daily meal plans and coaching notes, while the app handles logging for nutrition, hydration, activity, and recovery. Full-stack monorepo with an MCP server powering the Claude integration.',
 		technologies: [
 			'React',
 			'TypeScript',

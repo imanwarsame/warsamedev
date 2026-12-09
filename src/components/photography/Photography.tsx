@@ -32,7 +32,7 @@ function usePrefersReducedMotion() {
 	return prefersReducedMotion;
 }
 
-/** Individual photo item — observes intersection then fades in once loaded */
+/** Individual photo item: observes intersection then fades in once loaded */
 function PhotoItem({
 	photo,
 	index,

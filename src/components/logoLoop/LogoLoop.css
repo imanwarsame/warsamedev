@@ -1,14 +1,8 @@
 .logoloop {
 	position: relative;
 	overflow: hidden;
-	/* Performance optimizations to prevent flickering */
-	transform: translate3d(0, 0, 0);
-	will-change: transform;
-	/* Contain layout and paint to prevent reflows */
+	/* Isolate layout and paint from the rest of the page */
 	contain: layout paint style;
-	/* Improve animation smoothness */
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
 
 	--logoloop-gap: 32px;
 	--logoloop-logoHeight: 28px;
@@ -27,14 +21,9 @@
 	width: max-content;
 	will-change: transform;
 	user-select: none;
-	/* Prevent flickering by promoting to compositor layer */
+	/* The track is the only element that moves, so it is the only promoted layer */
 	transform: translate3d(0, 0, 0);
 	backface-visibility: hidden;
-	/* Optimize for smooth animations */
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
-	/* Prevent layout thrashing */
-	contain: layout style paint;
 }
 
 .logoloop__list {
@@ -72,12 +61,6 @@
 	pointer-events: none;
 	/* Links handle interaction */
 	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-	/* Prevent flickering on images */
-	transform: translate3d(0, 0, 0);
-	backface-visibility: hidden;
-	/* Optimize image rendering for smooth animations */
-	image-rendering: auto;
-	-webkit-font-smoothing: antialiased;
 }
 
 .logoloop--scale-hover .logoloop__item {
@@ -92,10 +75,6 @@
 
 .logoloop--scale-hover .logoloop__node {
 	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-	/* Prevent flickering during transitions */
-	transform: translate3d(0, 0, 0);
-	backface-visibility: hidden;
-	-webkit-font-smoothing: antialiased;
 }
 
 .logoloop__link {
@@ -124,9 +103,6 @@
 	width: clamp(24px, 8%, 120px);
 	pointer-events: none;
 	z-index: 1;
-	/* Prevent flickering on fade overlays */
-	transform: translateZ(0);
-	will-change: opacity;
 }
 
 .logoloop--fade::before {

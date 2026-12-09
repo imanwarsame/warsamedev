@@ -1,4 +1,5 @@
 import { Container, Title, Text, Badge, Stack, Box, useMantineTheme, Image } from '@mantine/core';
+import { useMemo } from 'react';
 import { useMediaQuery } from '@mantine/hooks';
 import { useDevStore } from '../../store';
 import { LogoLoop } from '../logoLoop/LogoLoop';
@@ -12,70 +13,72 @@ export default function Books() {
 
 	const bookHeight = 120;
 
-	const booksLogos: LogoItem[] = books.map((book) => ({
-		node: (
-			<div
-				style={{
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					gap: '8px',
-					maxWidth: '100px',
-				}}
-			>
-				<Box
-					style={{
-						width: '80px',
-						height: `${bookHeight}px`,
-						borderRadius: '8px',
-						overflow: 'hidden',
-						transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-						position: 'relative',
-						// Optimize for smooth animations
-						transform: 'translate3d(0, 0, 0)',
-						backfaceVisibility: 'hidden',
-						WebkitFontSmoothing: 'antialiased',
-					}}
-				>
-					<Image
-						src={book.coverImage}
-						alt={`${book.title} by ${book.author}`}
-						fit='cover'
+	// Memoised so theme or viewport re-renders do not rebuild every item in the loop
+	const booksLogos: LogoItem[] = useMemo(
+		() =>
+			books.map((book) => ({
+				node: (
+					<div
 						style={{
-							width: '100%',
-							height: '100%',
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							gap: '8px',
+							maxWidth: '100px',
 						}}
-					/>
-				</Box>
-				<div style={{ textAlign: 'center', maxWidth: '100px' }}>
-					<Text
-						size='xs'
-						fw={600}
-						style={{
-							color: darkMode ? '#ffffff' : '#000000',
-							lineHeight: 1.2,
-							marginBottom: '2px',
-						}}
-						lineClamp={2}
 					>
-						{book.title}
-					</Text>
-					<Text
-						size='xs'
-						style={{
-							color: darkMode ? '#a0a0a0' : '#666666',
-							lineHeight: 1.1,
-						}}
-						lineClamp={1}
-					>
-						{book.author}
-					</Text>
-				</div>
-			</div>
-		),
-		title: book.title,
-		ariaLabel: `${book.title} by ${book.author}`,
-	}));
+						<Box
+							style={{
+								width: '80px',
+								height: `${bookHeight}px`,
+								borderRadius: '8px',
+								overflow: 'hidden',
+								position: 'relative',
+							}}
+						>
+							<Image
+								src={book.coverImage}
+								alt={`${book.title} by ${book.author}`}
+								fit='cover'
+								decoding='async'
+								draggable={false}
+								style={{
+									width: '100%',
+									height: '100%',
+								}}
+							/>
+						</Box>
+						<div style={{ textAlign: 'center', maxWidth: '100px' }}>
+							<Text
+								size='xs'
+								fw={600}
+								style={{
+									color: darkMode ? '#ffffff' : '#000000',
+									lineHeight: 1.2,
+									marginBottom: '2px',
+								}}
+								lineClamp={2}
+							>
+								{book.title}
+							</Text>
+							<Text
+								size='xs'
+								style={{
+									color: darkMode ? '#a0a0a0' : '#666666',
+									lineHeight: 1.1,
+								}}
+								lineClamp={1}
+							>
+								{book.author}
+							</Text>
+						</div>
+					</div>
+				),
+				title: book.title,
+				ariaLabel: `${book.title} by ${book.author}`,
+			})),
+		[darkMode],
+	);
 
 	return (
 		<Box

@@ -1,13 +1,13 @@
-﻿# Design System — Iman Warsame Portfolio
+﻿# Design System: Iman Warsame Portfolio
 
 ## Direction
-Innovation at the intersection of product, software, and civil engineering. Charged, expressive, forward-looking. Not a template — a portfolio that feels like an innovation studio built it.
+Innovation at the intersection of product, software, and civil engineering. Charged, expressive, forward-looking. Not a template, but a portfolio that feels like an innovation studio built it.
 
 ## Palette
 
 ### Dark mode
-- Base (default bg): `#070d1f` — deep space
-- Paper (alternating bg): `#0e1628` — deep navy
+- Base (default bg): `#070d1f` - deep space
+- Paper (alternating bg): `#0e1628` - deep navy
 - Accent (indigo): `#818cf8`
 - Accent (amber): `#fbbf24`
 - Accent (cyan): `#22d3ee`
@@ -17,7 +17,7 @@ Innovation at the intersection of product, software, and civil engineering. Char
 - Border: `rgba(99, 102, 241, 0.15)`
 
 ### Light mode
-- Base (default bg): `#f0f4ff` — cool off-white
+- Base (default bg): `#f0f4ff` - cool off-white
 - Paper (alternating bg): `#ffffff`
 - Accent (indigo): `#4f46e5`
 - Accent (amber): `#f59e0b`
@@ -47,9 +47,9 @@ Replace generic Badge with `SectionLabel` component (`src/components/ui/SectionL
 - Sequence: 01 About, 02 Stack, 03 Work, 04 Reading, 05 Connect
 
 ## Scroll Element Names
-- `about_element` — About section
-- `projects_element` — Projects section
-- `contact_element` — Contact section
+- `about_element` - About section
+- `projects_element` - Projects section
+- `contact_element` - Contact section
 
 ## Card Hover Pattern
 Signature hover: `border-color` transitions to accent. No `translateY`. No movement.

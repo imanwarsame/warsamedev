@@ -116,64 +116,82 @@ const useImageLoader = (
 };
 
 const useAnimationLoop = (
+	containerRef: React.RefObject<HTMLDivElement | null>,
 	trackRef: React.RefObject<HTMLDivElement | null>,
 	targetVelocity: number,
 	seqWidth: number,
 	isHovered: boolean,
 	pauseOnHover: boolean,
 ) => {
-	const rafRef = useRef<number | null>(null);
-	const lastTimestampRef = useRef<number | null>(null);
 	const offsetRef = useRef(0);
 	const velocityRef = useRef(0);
 
+	// Keep the latest values in refs so the rAF loop never has to be torn down and
+	// restarted (restarting caused a visible hitch on hover and on resize).
+	const targetRef = useRef(targetVelocity);
+	const seqWidthRef = useRef(seqWidth);
+	targetRef.current = pauseOnHover && isHovered ? 0 : targetVelocity;
+	seqWidthRef.current = seqWidth;
+
 	useEffect(() => {
 		const track = trackRef.current;
-		if (!track) return;
+		const container = containerRef.current;
+		if (!track || !container) return;
 
-		if (seqWidth > 0) {
-			offsetRef.current = ((offsetRef.current % seqWidth) + seqWidth) % seqWidth;
-			track.style.transform = `translate3d(${-offsetRef.current}px, 0, 0)`;
-		}
+		const reducedMotion =
+			typeof window.matchMedia === 'function' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (reducedMotion) return;
+
+		let rafId: number | null = null;
+		let lastTimestamp: number | null = null;
 
 		const animate = (timestamp: number) => {
-			if (lastTimestampRef.current === null) {
-				lastTimestampRef.current = timestamp;
-			}
-
-			const deltaTime = Math.max(0, Math.min(timestamp - lastTimestampRef.current, 100)) / 1000;
-			lastTimestampRef.current = timestamp;
-
-			const target = pauseOnHover && isHovered ? 0 : targetVelocity;
+			if (lastTimestamp === null) lastTimestamp = timestamp;
+			const deltaTime = Math.min(Math.max(timestamp - lastTimestamp, 0), 50) / 1000;
+			lastTimestamp = timestamp;
 
 			const easingFactor = 1 - Math.exp(-deltaTime / ANIMATION_CONFIG.SMOOTH_TAU);
-			velocityRef.current += (target - velocityRef.current) * easingFactor;
+			velocityRef.current += (targetRef.current - velocityRef.current) * easingFactor;
 
-			if (seqWidth > 0) {
-				let nextOffset = offsetRef.current + velocityRef.current * deltaTime;
-				nextOffset = ((nextOffset % seqWidth) + seqWidth) % seqWidth;
-
-				// Use more precise sub-pixel positioning to reduce juddering
+			const width = seqWidthRef.current;
+			if (width > 0) {
+				let nextOffset = (offsetRef.current + velocityRef.current * deltaTime) % width;
+				if (nextOffset < 0) nextOffset += width;
 				offsetRef.current = nextOffset;
-
-				// Apply transform with better precision
-				const translateX = -offsetRef.current;
-				track.style.transform = `translate3d(${translateX}px, 0, 0)`;
+				track.style.transform = `translate3d(${-nextOffset}px, 0, 0)`;
 			}
 
-			rafRef.current = requestAnimationFrame(animate);
+			rafId = requestAnimationFrame(animate);
 		};
 
-		rafRef.current = requestAnimationFrame(animate);
+		const start = () => {
+			if (rafId !== null) return;
+			lastTimestamp = null;
+			rafId = requestAnimationFrame(animate);
+		};
+
+		const stop = () => {
+			if (rafId !== null) cancelAnimationFrame(rafId);
+			rafId = null;
+		};
+
+		// Only animate while the loop is on screen.
+		let observer: IntersectionObserver | null = null;
+		if (typeof IntersectionObserver !== 'undefined') {
+			observer = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), {
+				rootMargin: '100px',
+			});
+			observer.observe(container);
+		} else {
+			start();
+		}
 
 		return () => {
-			if (rafRef.current !== null) {
-				cancelAnimationFrame(rafRef.current);
-				rafRef.current = null;
-			}
-			lastTimestampRef.current = null;
+			observer?.disconnect();
+			stop();
 		};
-	}, [targetVelocity, seqWidth, isHovered, pauseOnHover]);
+	}, []);
 };
 
 export const LogoLoop = React.memo<LogoLoopProps>(
@@ -210,31 +228,36 @@ export const LogoLoop = React.memo<LogoLoopProps>(
 		const updateDimensions = useCallback(() => {
 			const containerWidth = containerRef.current?.clientWidth ?? 0;
 			const sequenceEl = seqRef.current;
-
 			if (!sequenceEl) return;
 
-			// Use getBoundingClientRect directly instead of requestAnimationFrame to prevent flickering
-			const sequenceWidth = sequenceEl.getBoundingClientRect?.()?.width ?? 0;
+			const sequenceWidth = sequenceEl.getBoundingClientRect().width;
+			if (sequenceWidth <= 0) return;
 
-			if (sequenceWidth > 0) {
-				const roundedWidth = Math.ceil(sequenceWidth);
-				const copiesNeeded =
-					Math.ceil(containerWidth / sequenceWidth) + ANIMATION_CONFIG.COPY_HEADROOM;
-				const finalCopyCount = Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded);
+			// The distance one copy travels before the loop repeats is its own width plus the
+			// gap separating it from the next copy. Measuring the real spacing between the first
+			// two copies keeps sub-pixel precision; rounding or ignoring the gap made the loop
+			// jump every time it wrapped around.
+			const nextEl = sequenceEl.nextElementSibling as HTMLElement | null;
+			const loopWidth = nextEl
+				? nextEl.getBoundingClientRect().left - sequenceEl.getBoundingClientRect().left
+				: sequenceWidth + gap;
 
-				// Batch state updates to prevent multiple re-renders
-				if (roundedWidth !== seqWidth || finalCopyCount !== copyCount) {
-					setSeqWidth(roundedWidth);
-					setCopyCount(finalCopyCount);
-				}
-			}
-		}, [seqWidth, copyCount]);
+			const copiesNeeded =
+				Math.ceil(containerWidth / sequenceWidth) + ANIMATION_CONFIG.COPY_HEADROOM;
 
-		useResizeObserver(updateDimensions, [containerRef, seqRef], [logos, gap, logoHeight]);
+			setSeqWidth((prev) => (Math.abs(prev - loopWidth) > 0.01 ? loopWidth : prev));
+			setCopyCount(Math.max(ANIMATION_CONFIG.MIN_COPIES, copiesNeeded));
+		}, [gap]);
+
+		useResizeObserver(
+			updateDimensions,
+			[containerRef, seqRef],
+			[logos, gap, logoHeight, copyCount],
+		);
 
 		useImageLoader(seqRef, updateDimensions, [logos, gap, logoHeight]);
 
-		useAnimationLoop(trackRef, targetVelocity, seqWidth, isHovered, pauseOnHover);
+		useAnimationLoop(containerRef, trackRef, targetVelocity, seqWidth, isHovered, pauseOnHover);
 
 		const cssVariables = useMemo(
 			() =>
