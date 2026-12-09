@@ -7,6 +7,7 @@ import Conferences from '../../assets/Projects/Conferences.webp';
 import PhotographyPicture from '../../assets/Projects/Photography.webp';
 import EnergyPlannerVideo from '../../assets/Projects/EnergyPlanner.mp4';
 import HumanMaintenanceManual from '../../assets/Projects/HMM.webp';
+import TrackTheTube from '../../assets/Projects/TrackTheTube.webp';
 import { Project } from './Projects';
 
 /**
@@ -49,6 +50,16 @@ export const projects: Project[] = [
 			'Claude MCP',
 			'Strava API',
 		],
+		videoUrl: null,
+	},
+	{
+		title: 'Track the Tube',
+		imageUrl: TrackTheTube,
+		webLink: 'https://trackthetube.warsame.dev/',
+		githubLink: 'https://github.com/imanwarsame/trackthetube',
+		description:
+			'Every London Underground train, live on the map, moving smoothly along the real track. Turns TfL arrival predictions into train positions by matching each train to its route and animating it between stations at the display frame rate. Includes live departure boards, line status and follow-a-train mode.',
+		technologies: ['React', 'TypeScript', 'deck.gl', 'MapLibre', 'TfL API', 'Vite'],
 		videoUrl: null,
 	},
 	{
