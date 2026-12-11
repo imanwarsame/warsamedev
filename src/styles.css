@@ -660,10 +660,16 @@ img {
 	opacity: 0.85;
 }
 
+/* Name and roles sit high; the actions anchor near the bottom of the hero. */
 .hero__content {
 	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-height: 100svh;
+	box-sizing: border-box;
 	padding-top: calc(var(--nav-h) + 56px);
-	padding-bottom: 46svh;
+	padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
 	transform: translate3d(0, calc(var(--p) * -40px), 0);
 	opacity: calc(1 - var(--p) * 1.4);
 }
@@ -718,7 +724,8 @@ img {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.75rem;
-	margin-top: 2.25rem;
+	margin-top: auto;
+	padding-top: 2.25rem;
 }
 
 .hero__cue {
@@ -726,10 +733,6 @@ img {
 }
 
 @media (min-width: 960px) {
-	.hero {
-		align-content: center;
-	}
-
 	.hero__veil {
 		background: linear-gradient(
 				90deg,
@@ -760,8 +763,8 @@ img {
 	}
 
 	.hero__content {
-		padding-top: calc(var(--nav-h) + 40px);
-		padding-bottom: 80px;
+		padding-top: calc(var(--nav-h) + clamp(3.5rem, 14vh, 9rem));
+		padding-bottom: 104px;
 	}
 
 	.hero__content > * {
