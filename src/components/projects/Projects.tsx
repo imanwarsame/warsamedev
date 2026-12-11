@@ -36,6 +36,8 @@ export interface Project {
 	role?: string;
 	/** Optional "under the hood" note: the engineering detail worth bragging about */
 	highlight?: string;
+	/** Shorter version of `highlight` for the card; the detail view shows the full text. */
+	highlightShort?: string;
 	/** One concrete figure */
 	metric?: { value: string; label: string };
 	/** Abstract illustration in place of a screenshot, for confidential work */
@@ -371,7 +373,7 @@ export function ProjectCard({
 					{showMetric && project.highlight && (
 						<p className='card__highlight'>
 							<span>Under the hood</span>
-							{project.highlight}
+							{project.highlightShort ?? project.highlight}
 						</p>
 					)}
 					<div className='card__actions'>

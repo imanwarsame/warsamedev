@@ -44,9 +44,9 @@
 }
 
 [data-mantine-color-scheme='dark'] {
-	--bg: #070d1f;
-	--bg-elev: #0e1628;
-	--bg-tint: #0b1225;
+	--bg: #0b0b17;
+	--bg-elev: #14141f;
+	--bg-tint: #101019;
 	--ink: #f4f5ff;
 	--ink-2: #b4bbd0; /* 10:1 on --bg */
 	--ink-3: #8f97b0; /* 6.6:1 on --bg */
@@ -56,8 +56,8 @@
 	--accent-ink: #0b1023;
 	--accent-soft: rgba(165, 180, 252, 0.1);
 
-	--glass: rgba(10, 16, 36, 0.86);
-	--glass-desktop: rgba(10, 16, 36, 0.66);
+	--glass: rgba(14, 14, 26, 0.86);
+	--glass-desktop: rgba(14, 14, 26, 0.66);
 	--glass-line: rgba(255, 255, 255, 0.08);
 
 	--shadow-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.25),
@@ -1253,7 +1253,9 @@ img {
 .detail.mantine-Modal-content {
 	background: var(--bg-elev);
 	color: var(--ink);
-	overflow: hidden;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
 }
 
 .detail__media {
