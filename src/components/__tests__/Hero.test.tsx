@@ -33,7 +33,7 @@ describe('Hero', () => {
 
 	test('shows the chartered status and award up front', () => {
 		render(<Hero />);
-		expect(screen.getByText(/CEng MICE · Digital Rising Star 2023/)).toBeDefined();
+		expect(screen.getByText('CEng MICE · Copenhagen')).toBeDefined();
 	});
 
 	test('offers work and CV actions', () => {

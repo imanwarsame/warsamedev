@@ -76,7 +76,7 @@ export default function Hero() {
 			<div className='shell hero__content'>
 				<p className='hero__eyebrow'>
 					<span className='hero__dot' aria-hidden='true' />
-					CEng MICE · Digital Rising Star 2023 · Copenhagen
+					CEng MICE · Copenhagen
 				</p>
 
 				<h1 className='hero__title' id='hero-title'>
@@ -97,11 +97,6 @@ export default function Hero() {
 							/>
 						</span>
 					))}
-				</p>
-
-				<p className='hero__lead'>
-					I take software for the built environment from first idea to production, and test it on
-					site.
 				</p>
 
 				<div className='hero__actions'>
