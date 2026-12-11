@@ -3,18 +3,6 @@ import { screen } from '@testing-library/react';
 import { render } from '../../test-utils';
 import Articles from '../articles/Articles';
 
-// Mock ArticleCard component
-vi.mock('../articles/ArticleCard', () => ({
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	default: ({ title, date, url }: any) => (
-		<div data-testid='article-card'>
-			<h3>{title}</h3>
-			<p>{date}</p>
-			<p>{url}</p>
-		</div>
-	),
-}));
-
 // Mock useArticles hook
 vi.mock('../../hooks/useArticles', () => ({
 	useArticles: () => ({
@@ -29,7 +17,7 @@ vi.mock('../../hooks/useArticles', () => ({
 			{
 				id: '2',
 				title: 'Test Article 2',
-				date: '2024-01-01',
+				date: '2023-06-15',
 				url: '/articles/test-article-2',
 				mdFile: 'test-article-2',
 			},
@@ -38,31 +26,27 @@ vi.mock('../../hooks/useArticles', () => ({
 	}),
 }));
 
-describe('Articles Component', () => {
-	test('should render articles page', () => {
+describe('Articles', () => {
+	test('has a page heading', () => {
 		render(<Articles />);
-
-		// Component should render without errors
-		expect(screen.getAllByTestId('article-card')).toBeDefined();
+		expect(
+			screen.getByRole('heading', { level: 1, name: 'Notes on product and engineering.' }),
+		).toBeDefined();
 	});
 
-	test('should render all article cards', () => {
+	test('lists every article, newest first, linking to its page', () => {
 		render(<Articles />);
-
-		const articleCards = screen.getAllByTestId('article-card');
-		expect(articleCards).toHaveLength(2);
-	});
-
-	test('should display article titles', () => {
-		render(<Articles />);
-
+		const links = screen.getAllByRole('link').filter((l) => l.classList.contains('article-row'));
+		expect(links.map((l) => l.getAttribute('href'))).toEqual([
+			'/articles/test-article-1',
+			'/articles/test-article-2',
+		]);
 		expect(screen.getByText('Test Article 1')).toBeDefined();
-		expect(screen.getByText('Test Article 2')).toBeDefined();
 	});
 
-	test('should display article dates', () => {
+	test('shows dates in British format', () => {
 		render(<Articles />);
-
-		expect(screen.getAllByText('1 Jan 2024')).toBeDefined();
+		expect(screen.getByText('1 Jan 2024')).toBeDefined();
+		expect(screen.getByText('15 Jun 2023')).toBeDefined();
 	});
 });

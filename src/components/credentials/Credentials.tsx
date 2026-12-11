@@ -6,8 +6,8 @@ import { speaking } from '../projects/ProjectsData';
 
 const stats = [
 	{ prefix: '', value: 7, suffix: '+', label: 'years delivering engineering and software' },
-	{ prefix: '', value: 8, suffix: '+', label: 'major software projects delivered' },
-	{ prefix: '', value: 5, suffix: '', label: 'transport asset products I lead today' },
+	{ prefix: '', value: 5, suffix: '', label: 'products in the asset management portfolio I lead technically' },
+	{ prefix: '', value: 2, suffix: '', label: 'continents with airports running AirPave, which I architected' },
 	{ prefix: '£', value: 3, suffix: 'm+', label: 'of HS2 engineering work managed' },
 ];
 
@@ -34,8 +34,8 @@ export default function Credentials() {
 				<Reveal className='positioning'>
 					<p>Seven years at Ramboll, from graduate engineer to Technical Product Lead.</p>
 					<p>
-						I own strategy, budgets and roadmaps for transport asset products, and still write
-						production code.
+						I lead the technical development of an asset management product portfolio, and still
+						write production code.
 					</p>
 					<p>I test what we build on site, with the people who will use it.</p>
 					<p className='stack-line'>

@@ -34,10 +34,13 @@ describe('Credentials', () => {
 		render(<Credentials />);
 		expect(screen.getAllByTestId('count-up').map((e) => e.textContent)).toEqual([
 			'7',
-			'8',
 			'5',
+			'2',
 			'3',
 		]);
+		expect(
+			screen.getByText('products in the asset management portfolio I lead technically'),
+		).toBeDefined();
 		expect(screen.getByText('years delivering engineering and software')).toBeDefined();
 		expect(screen.getByText('7+', { selector: '.visually-hidden' })).toBeDefined();
 	});

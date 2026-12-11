@@ -21,7 +21,7 @@ describe('GlassNavbar', () => {
 		const hrefs = Array.from(nav.querySelectorAll('.nav__links a')).map((a) =>
 			a.getAttribute('href'),
 		);
-		expect(hrefs).toEqual(['/#work', '/#credentials', '/articles', '/more']);
+		expect(hrefs).toEqual(['/#work', '/#credentials', '/#off-the-clock', '/articles', '/more']);
 	});
 
 	test('always shows the Get in touch call to action', () => {

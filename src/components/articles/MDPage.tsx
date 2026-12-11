@@ -1,139 +1,149 @@
-/* eslint-disable indent */
-import { Box, Text } from '@mantine/core';
-import { useEffect, useState } from 'react';
-import { useMediaQuery } from '@mantine/hooks';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
-import { useDevStore } from '../../store';
+import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react';
 import { useArticles } from '../../hooks/useArticles';
-import './articles.css';
+import { formatArticleDate } from './ArticleList';
+import SiteFooter from '../ui/SiteFooter';
+
+type Status = 'loading' | 'ready' | 'error';
+
+/** Splits the first `# Heading` out of the markdown so it can be set as the page title. */
+export function splitTitle(markdown: string): { title: string; body: string } {
+	const lines = markdown.split('\n');
+	const i = lines.findIndex((l) => l.startsWith('# '));
+	if (i === -1) return { title: '', body: markdown.trim() };
+	return {
+		title: lines[i].replace(/^#\s+/, ''),
+		body: lines
+			.filter((_, n) => n !== i)
+			.join('\n')
+			.trim(),
+	};
+}
+
+const readingMinutes = (text: string) =>
+	Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220));
 
 export default function MDPage({ fileName }: { fileName: string }) {
-	const { darkMode } = useDevStore();
-	const currentYear = new Date().getFullYear();
 	const [content, setContent] = useState('');
-	const isMobile = useMediaQuery('(max-width: 768px)');
-
+	const [status, setStatus] = useState<Status>('loading');
+	const progressRef = useRef<HTMLDivElement>(null);
 	const { articles } = useArticles();
-	const article = articles.find((a) => a.mdFile === fileName);
-	const formattedDate = article
-		? new Date(article.date).toLocaleDateString('en-GB', {
-				day: 'numeric',
-				month: 'long',
-				year: 'numeric',
-			})
-		: '';
 
 	useEffect(() => {
+		let cancelled = false;
+		setStatus('loading');
 		fetch(`/articles/${fileName}.md`)
-			.then((res) => res.text())
-			.then((text) => setContent(text))
-			.catch((error) => console.error('Error fetching file:', error));
-
-		window.scrollTo(0, 0);
+			.then((res) => {
+				if (!res.ok) throw new Error(`HTTP ${res.status}`);
+				return res.text();
+			})
+			.then((text) => {
+				if (cancelled) return;
+				setContent(text);
+				setStatus('ready');
+			})
+			.catch(() => !cancelled && setStatus('error'));
+		return () => {
+			cancelled = true;
+		};
 	}, [fileName]);
 
-	// Split title (first h1) from body
-	const lines = content.split('\n');
-	const titleLineIndex = lines.findIndex((l) => l.startsWith('# '));
-	const title = titleLineIndex !== -1 ? lines[titleLineIndex].replace(/^#\s+/, '') : '';
-	const bodyContent =
-		titleLineIndex !== -1
-			? lines
-					.filter((_, i) => i !== titleLineIndex)
-					.join('\n')
-					.trim()
-			: content;
+	// Reading progress: a hairline under the nav that fills as you read.
+	useEffect(() => {
+		const bar = progressRef.current;
+		if (!bar) return;
+		let raf = 0;
+		const update = () => {
+			raf = 0;
+			const max = document.documentElement.scrollHeight - window.innerHeight;
+			bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+		};
+		const onScroll = () => {
+			if (!raf) raf = requestAnimationFrame(update);
+		};
+		update();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			cancelAnimationFrame(raf);
+			window.removeEventListener('scroll', onScroll);
+		};
+	}, [status]);
 
-	const bgColor = darkMode ? '#0b1120' : '#f0f7ff';
-	const borderColor = darkMode ? 'rgba(59, 130, 246, 0.2)' : '#bfdbfe';
-	const footerColor = darkMode ? '#475569' : '#94a3b8';
-	const titleColor = darkMode ? '#f1f5f9' : '#0f172a';
-	const dateColor = darkMode ? '#64748b' : '#64748b';
+	const sorted = [...articles].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+	const index = sorted.findIndex((a) => a.mdFile === fileName);
+	const article = index >= 0 ? sorted[index] : undefined;
+	const newer = index > 0 ? sorted[index - 1] : undefined;
+	const older = index >= 0 && index < sorted.length - 1 ? sorted[index + 1] : undefined;
+
+	const { title, body } = splitTitle(content);
 
 	return (
-		<Box style={{ backgroundColor: bgColor, minHeight: '100vh' }}>
-			{/* Hero: full viewport height */}
-			<Box
-				style={{
-					minHeight: '100vh',
-					display: 'flex',
-					flexDirection: 'column',
-					justifyContent: 'flex-end',
-					paddingLeft: isMobile ? '1.25rem' : '7.5vw',
-					paddingRight: isMobile ? '1.25rem' : '7.5vw',
-					paddingBottom: '4vh',
-					paddingTop: '12vh',
-					maxWidth: '1200px',
-					margin: '0 auto',
-					boxSizing: 'border-box',
-				}}
-			>
-				<Box
-					style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}
-				>
-					{/* Title */}
-					{title && (
-						<Text
-							component='h1'
-							style={{
-								fontSize: isMobile ? 'clamp(2rem, 8vw, 3rem)' : 'clamp(3rem, 5vw, 4.5rem)',
-								fontWeight: 700,
-								lineHeight: 1.1,
-								color: titleColor,
-								margin: 0,
-								marginBottom: '2rem',
-								letterSpacing: '-0.02em',
-							}}
-						>
-							{title}
-						</Text>
-					)}
+		<main className='page article'>
+			<div className='reading-progress' ref={progressRef} aria-hidden='true' />
+			<div className='shell shell--narrow'>
+				<Link to='/articles' className='text-link back-link'>
+					<IconArrowLeft size={16} aria-hidden='true' />
+					All writing
+				</Link>
 
-					{/* Date */}
-					<Text
-						size='sm'
-						style={{
-							color: dateColor,
-							marginBottom: '3rem',
-						}}
-					>
-						{formattedDate}
-					</Text>
-				</Box>
+				{status === 'loading' && (
+					<div className='article__skeleton' aria-busy='true' aria-label='Loading article'>
+						<span />
+						<span />
+						<span />
+					</div>
+				)}
 
-				{/* Divider at bottom of hero */}
-				<Box style={{ borderTop: `1px solid ${borderColor}` }} />
-			</Box>
+				{status === 'error' && (
+					<div className='article__error' role='alert'>
+						<h1 className='page__title'>This article didn’t load.</h1>
+						<p className='section-intro'>Please refresh the page, or browse the other articles.</p>
+					</div>
+				)}
 
-			{/* Article body */}
-			<Box
-				style={{
-					maxWidth: isMobile ? '100%' : '720px',
-					margin: '0 auto',
-					paddingLeft: isMobile ? '1.25rem' : '1.5rem',
-					paddingRight: isMobile ? '1.25rem' : '1.5rem',
-					paddingTop: '4rem',
-					paddingBottom: '6vh',
-				}}
-			>
-				<div className='article-content'>
-					<ReactMarkdown>{bodyContent}</ReactMarkdown>
-				</div>
+				{status === 'ready' && (
+					<article>
+						<header className='article__header'>
+							<p className='eyebrow'>
+								{article && <time dateTime={article.date}>{formatArticleDate(article.date, 'long')}</time>}
+								{article && <span aria-hidden='true'>·</span>}
+								{readingMinutes(body)} min read
+							</p>
+							{title && <h1 className='article__title'>{title}</h1>}
+						</header>
+						<div className='prose'>
+							<ReactMarkdown>{body}</ReactMarkdown>
+						</div>
+					</article>
+				)}
 
-				{/* Footer */}
-				<Box
-					style={{
-						marginTop: '4rem',
-						paddingTop: '1.5rem',
-						borderTop: `1px solid ${borderColor}`,
-						textAlign: 'center',
-					}}
-				>
-					<Text size='sm' style={{ color: footerColor }}>
-						© {currentYear} Iman Warsame
-					</Text>
-				</Box>
-			</Box>
-		</Box>
+				{(newer || older) && (
+					<nav className='article__pager' aria-label='More articles'>
+						{older ? (
+							<Link to={older.url} className='pager-link'>
+								<span className='pager-link__label'>
+									<IconArrowLeft size={14} aria-hidden='true' /> Older
+								</span>
+								<span className='pager-link__title'>{older.title}</span>
+							</Link>
+						) : (
+							<span />
+						)}
+						{newer && (
+							<Link to={newer.url} className='pager-link pager-link--next'>
+								<span className='pager-link__label'>
+									Newer <IconArrowRight size={14} aria-hidden='true' />
+								</span>
+								<span className='pager-link__title'>{newer.title}</span>
+							</Link>
+						)}
+					</nav>
+				)}
+
+				<SiteFooter />
+			</div>
+		</main>
 	);
 }

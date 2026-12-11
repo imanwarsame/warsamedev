@@ -35,8 +35,9 @@ vi.mock('../projects/ProjectsData', () => {
 			imageUrl: null,
 			visual: 'runway',
 			confidential: true,
-			metric: { value: '5 products', label: 'in the portfolio' },
-			role: 'Technical product lead',
+			metric: { value: 'Europe & Asia', label: 'airports running it' },
+			role: 'Technical product lead and architect',
+			highlight: 'Built on a shared component library.',
 			videoUrl: null,
 		},
 		{
@@ -63,7 +64,7 @@ describe('Projects (Selected work)', () => {
 		for (const title of ['GPI Designer', 'Track the Tube', 'AirPave', 'HS2']) {
 			expect(screen.getByRole('heading', { name: title })).toBeDefined();
 		}
-		for (const metric of ['Live', '11 lines', '5 products', '£3m+']) {
+		for (const metric of ['Live', '11 lines', 'Europe & Asia', '£3m+']) {
 			expect(screen.getByText(metric)).toBeDefined();
 		}
 	});
@@ -72,6 +73,14 @@ describe('Projects (Selected work)', () => {
 		render(<Projects />);
 		expect(screen.getByRole('img', { name: 'Illustration for AirPave' })).toBeDefined();
 		expect(screen.queryByAltText('AirPave screenshot')).toBeNull();
+	});
+
+	test('explains the engineering under the hood where there is a story to tell', () => {
+		const { container } = render(<Projects />);
+		const notes = container.querySelectorAll('.card__highlight');
+		expect(notes).toHaveLength(1);
+		expect(notes[0].textContent).toContain('Under the hood');
+		expect(notes[0].textContent).toContain('Built on a shared component library.');
 	});
 
 	test('loads the live demo only on request', () => {

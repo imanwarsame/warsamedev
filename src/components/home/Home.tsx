@@ -3,11 +3,12 @@ import { useLocation } from 'react-router-dom';
 import Hero from '../hero/Hero';
 import Projects from '../projects/Projects';
 import Credentials from '../credentials/Credentials';
+import OffTheClock from '../offTheClock/OffTheClock';
 import Contact from '../contact/Contact';
 
 /**
- * The main story: Hero, Selected Work, Credentials, Contact.
- * Lower-priority material lives on /more.
+ * The main story: Hero, Selected Work, Credentials, Off the clock, Contact.
+ * Remaining projects live on /more.
  */
 export default function Home() {
 	const { hash } = useLocation();
@@ -24,6 +25,7 @@ export default function Home() {
 			<Hero />
 			<Projects />
 			<Credentials />
+			<OffTheClock />
 			<Contact />
 		</main>
 	);

@@ -11,7 +11,7 @@ describe('Contact', () => {
 	test('renders the heading', () => {
 		render(<Contact />);
 		expect(
-			screen.getByRole('heading', { level: 2, name: 'Let’s talk about what you’re building.' }),
+			screen.getByRole('heading', { level: 2, name: 'Got a hard problem? Let’s talk.' }),
 		).toBeDefined();
 	});
 

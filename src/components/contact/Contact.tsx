@@ -9,9 +9,9 @@ import {
 	IconDownload,
 } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
-import { Link } from 'react-router-dom';
 import Reveal from '../ui/Reveal';
 import SectionHeader from '../ui/SectionHeader';
+import SiteFooter from '../ui/SiteFooter';
 
 const EMAIL = 'iwarsame38@gmail.com';
 
@@ -36,7 +36,6 @@ const channels = [
 export default function Contact() {
 	const form = useRef<HTMLFormElement>(null);
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const currentYear = new Date().getFullYear();
 
 	const sendEmail = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
@@ -77,10 +76,10 @@ export default function Contact() {
 					<div className='contact__intro'>
 						<SectionHeader
 							id='contact-title'
-							index='03'
+							index='04'
 							label='Contact'
-							title='Let’s talk about what you’re building.'
-							intro='Hiring a product or engineering lead, or need a built-environment product taken from idea to launch? Tell me about it.'
+							title='Got a hard problem? Let’s talk.'
+							intro='I enjoy difficult problems in infrastructure, products and software. If you’re working on one, I’d like to hear about it.'
 						/>
 
 						<ul className='channels'>
@@ -137,7 +136,7 @@ export default function Contact() {
 								name='message'
 								id='message'
 								label='Message'
-								placeholder='What are you working on?'
+								placeholder='What’s the problem?'
 								minRows={5}
 								autosize
 								size='md'
@@ -156,13 +155,7 @@ export default function Contact() {
 					</Reveal>
 				</div>
 
-				<footer className='footer'>
-					<p>© {currentYear} Iman Warsame · Copenhagen</p>
-					<nav aria-label='Footer'>
-						<Link to='/articles'>Writing</Link>
-						<Link to='/more'>More</Link>
-					</nav>
-				</footer>
+				<SiteFooter />
 			</div>
 		</section>
 	);

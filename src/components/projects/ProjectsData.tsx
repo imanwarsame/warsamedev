@@ -20,6 +20,8 @@ import type { Project } from './Projects';
  * Media:
  * - `imageUrl`: still preview.
  * - `loopVideo`: optional short muted clip (mp4, a few seconds) that plays in place of the still.
+ *   To add the deck configurator clip: put it in src/assets/Projects, import it at the top
+ *   (e.g. `import GPIClip from '../../assets/Projects/GPI.mp4';`) and set `loopVideo: GPIClip`.
  * - `liveEmbed`: optional URL that can be loaded in place, inline, on larger screens.
  * - `videoUrl`: longer video (local mp4 or YouTube) shown in the details dialog.
  */
@@ -61,18 +63,20 @@ export const projects: Project[] = [
 	{
 		title: 'AirPave',
 		featured: true,
-		category: 'Asset management · Confidential',
+		category: 'Airport asset management · Confidential',
 		imageUrl: null,
 		visual: 'runway',
 		confidential: true,
 		webLink: null,
 		githubLink: null,
 		outcome:
-			'Inspectors log pavement defects on site from a phone; airport owners get maintenance plans.',
+			'Pavement inspections logged on site from a phone, then turned into maintenance plans for airport owners.',
 		role: 'Technical product lead and architect',
-		metric: { value: '5 products', label: 'in the transport asset portfolio I lead' },
+		metric: { value: 'Europe & Asia', label: 'airports running it in operation' },
+		highlight:
+			'Built on a shared library of reusable components that the portfolio’s other asset management products also run on. Fixes and features land once, so maintenance costs fall and quality rises everywhere.',
 		description:
-			'An asset management system for airport pavements. Inspectors record defects on mobile devices; the platform plans maintenance and generates recommendations for airport owners. I architected and built it, and validated it in live operational environments. AirPave leads a portfolio I run that also includes Piksi, Raptor Web, SMART and RIMS. Details are confidential.',
+			'An asset management system for airport pavements, in use at airports across Europe and Asia. Inspectors record defects on site from mobile devices; the platform plans maintenance and generates recommendations for airport owners. I architected and built it, and validated it in live operational environments. Its components are shared with the other products in the asset management portfolio I lead technically. Details are confidential.',
 		technologies: [
 			'React',
 			'TypeScript',

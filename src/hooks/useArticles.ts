@@ -14,7 +14,10 @@ export function useArticles() {
 
 	useEffect(() => {
 		fetch('/articles/index.json')
-			.then((r) => r.json())
+			.then((r) => {
+				if (!r.ok) throw new Error(`HTTP ${r.status}`);
+				return r.json();
+			})
 			.then((data: Article[]) => setArticles(data))
 			.catch((err) => console.error('Failed to load articles index:', err))
 			.finally(() => setLoading(false));
