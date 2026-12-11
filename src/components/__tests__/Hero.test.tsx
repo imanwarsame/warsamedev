@@ -7,10 +7,6 @@ vi.mock('../decryptedText/DecryptedText', () => ({
 	default: ({ text }: { text: string }) => <span data-testid='decrypted-text-mock'>{text}</span>,
 }));
 
-vi.mock('../liquidChrome/LiquidChrome', () => ({
-	default: () => <div data-testid='liquid-chrome-mock' />,
-}));
-
 vi.mock('../structure/Structure', () => ({
 	default: () => <div data-testid='structure-mock' />,
 }));
@@ -46,9 +42,8 @@ describe('Hero', () => {
 		);
 	});
 
-	test('renders the backdrop and the structure layers', () => {
+	test('renders the city model layer', () => {
 		render(<Hero />);
-		expect(screen.getByTestId('liquid-chrome-mock')).toBeDefined();
 		expect(screen.getByTestId('structure-mock')).toBeDefined();
 	});
 });
