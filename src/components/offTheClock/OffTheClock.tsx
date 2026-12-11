@@ -17,7 +17,7 @@ export default function OffTheClock() {
 					id='otc-title'
 					index='03'
 					label='Off the clock'
-					title='Buildings through a lens, and the books that shaped me.'
+					title='Adventures with a lens, and the books that shaped me.'
 				/>
 
 				<Reveal className='otc-block'>
