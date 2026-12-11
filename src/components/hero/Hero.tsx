@@ -16,7 +16,7 @@ const roles = [
 
 /**
  * Three depth layers, each moving at its own rate as you scroll:
- * the liquid-chrome backdrop (slowest), the 3D bridge, then the text (fastest, fading).
+ * the liquid-chrome backdrop (slowest), the 3D London–Copenhagen skyline model, then the text (fastest, fading).
  * Scroll progress is written to the `--p` CSS variable; styles.css does the rest.
  */
 export default function Hero() {
@@ -70,7 +70,7 @@ export default function Hero() {
 			</div>
 			<div className='hero__layer hero__veil' aria-hidden='true' />
 			<div className='hero__layer hero__structure' aria-hidden='true'>
-				<Structure color={lineColour} gain={dark ? 1.9 : 1} getProgress={() => progress.current} />
+				<Structure color={lineColour} gain={dark ? 1.9 : 1.3} getProgress={() => progress.current} />
 			</div>
 
 			<div className='shell hero__content'>

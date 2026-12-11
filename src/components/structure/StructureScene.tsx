@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Renderer, Camera, Transform, Geometry, Program, Mesh } from 'ogl';
-import { buildBridge, RESTING_VIEW } from './bridgeGeometry';
+import { Renderer, Camera, Transform, Geometry, Program, Mesh, Vec3 } from 'ogl';
+import { buildCityscape, HALF_SPAN, RESTING_VIEW } from './cityscapeGeometry';
 import { hasFinePointer } from '../../lib/capabilities';
 
 export interface StructureSceneProps {
@@ -66,8 +66,8 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * The hero's signature moment: a cable-stayed bridge that constructs itself,
- * then turns gently towards the cursor and with scroll. Loaded lazily and only
+ * The hero's signature moment: London and Copenhagen as one wireframe site model that
+ * constructs itself, then turns gently towards the cursor and with scroll. Loaded lazily and only
  * on capable devices; see Structure.tsx for the gatekeeping.
  */
 export default function StructureScene({
@@ -116,7 +116,7 @@ export default function StructureScene({
 		const model = new Transform();
 		model.setParent(scene);
 
-		const { segments, nodes } = buildBridge();
+		const { segments, nodes, labels } = buildCityscape();
 		const linePos = new Float32Array(segments.length * 6);
 		const lineOrder = new Float32Array(segments.length * 2);
 		const lineWeight = new Float32Array(segments.length * 2);
@@ -183,10 +183,9 @@ export default function StructureScene({
 			renderer.setSize(width, height);
 			const aspect = width / height;
 			camera.perspective({ aspect });
-			// Keep the whole span in frame on narrow (portrait) screens.
-			const halfSpan = 6.4;
-			const fit = halfSpan / (Math.tan((RESTING_VIEW.fovDeg * Math.PI) / 180 / 2) * aspect);
-			distance = Math.min(30, Math.max(RESTING_VIEW.distance, fit));
+			// Keep the whole model in frame on narrow (portrait) screens.
+			const fit = HALF_SPAN / (Math.tan((RESTING_VIEW.fovDeg * Math.PI) / 180 / 2) * aspect);
+			distance = Math.min(34, Math.max(RESTING_VIEW.distance, fit));
 			for (const p of [lineProgram, pointProgram]) {
 				p.uniforms.uFogNear.value = distance - 4;
 				p.uniforms.uFogFar.value = distance + 6;
@@ -195,6 +194,41 @@ export default function StructureScene({
 		const resizeObserver = new ResizeObserver(resize);
 		resizeObserver.observe(container);
 		resize();
+
+		// HTML labels, pinned to points in the model and moved with it each frame.
+		const labelLayer = document.createElement('div');
+		labelLayer.className = 'structure__labels';
+		const labelEls = labels.map((l) => {
+			const el = document.createElement('div');
+			el.className = `structure__label${l.above ? ' structure__label--above' : ''}`;
+			const title = document.createElement('span');
+			title.className = 'structure__label-title';
+			title.textContent = l.title;
+			el.appendChild(title);
+			if (l.sub) {
+				const sub = document.createElement('span');
+				sub.className = 'structure__label-sub';
+				sub.textContent = l.sub;
+				el.appendChild(sub);
+			}
+			labelLayer.appendChild(el);
+			return el;
+		});
+		container.appendChild(labelLayer);
+		const v = new Vec3();
+		const placeLabels = (reveal: number) => {
+			const { width, height } = gl.canvas.getBoundingClientRect();
+			const fade = Math.min(1, Math.max(0, (reveal - 0.86) / 0.12));
+			labels.forEach((l, i) => {
+				v.set(l.p[0], l.p[1], l.p[2]).applyMatrix4(model.worldMatrix);
+				camera.project(v);
+				const x = (v.x * 0.5 + 0.5) * width;
+				const y = (0.5 - v.y * 0.5) * height;
+				const el = labelEls[i];
+				el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+				el.style.opacity = fade.toFixed(3);
+			});
+		};
 
 		// Pointer, eased. Listen on window: the canvas sits behind the hero text.
 		const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -227,7 +261,7 @@ export default function StructureScene({
 			if (!visible || document.hidden) return;
 			if (revealStart < 0) revealStart = now + 250;
 
-			const reveal = easeOutCubic(Math.min(1, Math.max(0, (now - revealStart) / 2600)));
+			const reveal = easeOutCubic(Math.min(1, Math.max(0, (now - revealStart) / 3800)));
 			pointer.x = lerp(pointer.x, pointer.tx, 0.05);
 			pointer.y = lerp(pointer.y, pointer.ty, 0.05);
 			scroll = lerp(scroll, progressRef.current?.() ?? 0, 0.12);
@@ -251,6 +285,7 @@ export default function StructureScene({
 			}
 
 			renderer.render({ scene, camera });
+			placeLabels(reveal);
 			if (!ready) {
 				ready = true;
 				onReady?.();
@@ -271,6 +306,7 @@ export default function StructureScene({
 			window.removeEventListener('pointermove', onPointerMove);
 			document.removeEventListener('visibilitychange', onVisibility);
 			gl.canvas.remove();
+			labelLayer.remove();
 			gl.getExtension('WEBGL_lose_context')?.loseContext();
 		};
 		// Mount once: colour and scroll are read through refs, so the GL context is never rebuilt.

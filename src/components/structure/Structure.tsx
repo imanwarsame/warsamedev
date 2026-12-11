@@ -17,7 +17,7 @@ type IdleWindow = Window & {
 };
 
 /**
- * Decides between the live 3D bridge and its static drawing.
+ * Decides between the live 3D skyline model and its static drawing.
  *
  * The 3D scene is code-split and only requested once the browser is idle, and only when
  * motion is welcome, the device is not low-power and WebGL is available. Everyone else,
