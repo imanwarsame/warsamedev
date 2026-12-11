@@ -35,9 +35,6 @@ export interface Project {
 	/** My role, in a few words */
 	role?: string;
 	/** Optional "under the hood" note: the engineering detail worth bragging about */
-	highlight?: string;
-	/** Shorter version of `highlight` for the card; the detail view shows the full text. */
-	highlightShort?: string;
 	/** One concrete figure */
 	metric?: { value: string; label: string };
 	/** Abstract illustration in place of a screenshot, for confidential work */
@@ -228,12 +225,6 @@ export function ProjectDetailModal({ project, opened, onClose }: ProjectDetailMo
 
 				{project.description && <p className='detail__text'>{project.description}</p>}
 
-				{project.highlight && (
-					<p className='card__highlight detail__highlight'>
-						<span>Under the hood</span>
-						{project.highlight}
-					</p>
-				)}
 
 				{project.technologies && (
 					<Group gap={6} mt='md'>
@@ -370,12 +361,6 @@ export function ProjectCard({
 						project.description && <p className='card__text'>{project.description}</p>
 					)}
 					{showMetric && project.role && <p className='card__role'>{project.role}</p>}
-					{showMetric && project.highlight && (
-						<p className='card__highlight'>
-							<span>Under the hood</span>
-							{project.highlightShort ?? project.highlight}
-						</p>
-					)}
 					<div className='card__actions'>
 						<ProjectLinks project={project} compact />
 					</div>
