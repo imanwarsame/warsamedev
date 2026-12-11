@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useMantineColorScheme } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
 import { IconArrowDown, IconDownload } from '@tabler/icons-react';
 import DecryptedText from '../decryptedText/DecryptedText';
-import LiquidChrome from '../liquidChrome/LiquidChrome';
 import Structure from '../structure/Structure';
-import { useRichMotion } from '../../lib/capabilities';
 import { scrollToSection } from '../../lib/scroll';
 
 const roles = [
@@ -15,24 +12,15 @@ const roles = [
 ];
 
 /**
- * Three depth layers, each moving at its own rate as you scroll:
- * the liquid-chrome backdrop (slowest), the 3D London–Copenhagen skyline model, then the text (fastest, fading).
- * Scroll progress is written to the `--p` CSS variable; styles.css does the rest.
+ * Two depth layers: the 3D London–Copenhagen city model behind, the text in front.
+ * Scroll progress is written to the `--p` CSS variable and passed to the scene, which
+ * lifts its camera as you scroll; styles.css moves and fades the text.
  */
 export default function Hero() {
 	const { colorScheme } = useMantineColorScheme();
 	const dark = colorScheme === 'dark';
-	const rich = useRichMotion();
-	const small = useMediaQuery('(max-width: 767px)', true, { getInitialValueInEffect: false });
 	const heroRef = useRef<HTMLElement>(null);
 	const progress = useRef(0);
-
-	// Light: lavender chrome. Dark: the same chrome at night, graphite with a slight blue tint over navy.
-	const chromeColour: [number, number, number] = useMemo(
-		() => (dark ? [0.11, 0.14, 0.23] : [0.7, 0.7, 0.9]),
-		[dark],
-	);
-	const lineColour: [number, number, number] = dark ? [0.74, 0.88, 1] : [0.24, 0.2, 0.72];
 
 	useEffect(() => {
 		const el = heroRef.current;
@@ -57,21 +45,10 @@ export default function Hero() {
 
 	return (
 		<section ref={heroRef} className='hero' id='top' aria-labelledby='hero-title'>
-			<div className='hero__layer hero__bg' aria-hidden='true'>
-				<LiquidChrome
-					baseColor={chromeColour}
-					speed={0.2}
-					amplitude={0.5}
-					interactive={false}
-					resolution={small ? 0.5 : 0.7}
-					supersample={false}
-					animate={rich}
-				/>
+			<div className='hero__layer hero__structure' aria-hidden='true'>
+				<Structure dark={dark} getProgress={() => progress.current} />
 			</div>
 			<div className='hero__layer hero__veil' aria-hidden='true' />
-			<div className='hero__layer hero__structure' aria-hidden='true'>
-				<Structure color={lineColour} gain={dark ? 1.9 : 1.3} getProgress={() => progress.current} />
-			</div>
 
 			<div className='shell hero__content'>
 				<p className='hero__eyebrow'>

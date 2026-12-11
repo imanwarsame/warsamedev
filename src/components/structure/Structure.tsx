@@ -1,12 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import StructureFallback from './StructureFallback';
-import { useRichMotion } from '../../lib/capabilities';
+import { isLowPowerDevice, supportsWebGL, usePrefersReducedMotion } from '../../lib/capabilities';
 
 const StructureScene = lazy(() => import('./StructureScene'));
 
 interface StructureProps {
-	color: [number, number, number];
-	gain?: number;
+	dark: boolean;
 	getProgress?: () => number;
 	className?: string;
 }
@@ -17,41 +16,44 @@ type IdleWindow = Window & {
 };
 
 /**
- * Decides between the live 3D skyline model and its static drawing.
+ * Decides between the live 3D city model and a still image of it.
  *
- * The 3D scene is code-split and only requested once the browser is idle, and only when
- * motion is welcome, the device is not low-power and WebGL is available. Everyone else,
- * and anyone whose GPU refuses, gets the static SVG with the same form.
+ * The scene is code-split and requested once the browser is idle. It runs wherever WebGL
+ * does, except on low-power devices; with reduced motion it is drawn still, without the
+ * build-up or drift. Low-power devices, and anyone whose GPU refuses, get the image.
  */
-export default function Structure({ color, gain, getProgress, className = '' }: StructureProps) {
-	const rich = useRichMotion();
+export default function Structure({ dark, getProgress, className = '' }: StructureProps) {
+	const reduced = usePrefersReducedMotion();
+	const [capable] = useState(() => supportsWebGL() && !isLowPowerDevice());
 	const [load, setLoad] = useState(false);
 	const [ready, setReady] = useState(false);
 	const [failed, setFailed] = useState(false);
 
 	useEffect(() => {
-		if (!rich) return;
+		if (!capable) return;
 		const w = window as IdleWindow;
 		if (w.requestIdleCallback) {
-			const id = w.requestIdleCallback(() => setLoad(true), { timeout: 1500 });
+			const id = w.requestIdleCallback(() => setLoad(true), { timeout: 800 });
 			return () => w.cancelIdleCallback?.(id);
 		}
-		const id = window.setTimeout(() => setLoad(true), 400);
+		const id = window.setTimeout(() => setLoad(true), 200);
 		return () => window.clearTimeout(id);
-	}, [rich]);
+	}, [capable]);
 
-	const live = rich && !failed;
+	const live = capable && !failed;
 
 	return (
 		<div className={`structure ${className}`} data-mode={live ? 'live' : 'static'}>
-			{/* The live scene draws itself in from nothing, so it needs no placeholder. */}
-			{!live && <StructureFallback className='structure__drawing' />}
+			{(!live || (reduced && !ready)) && (
+				<StructureFallback dark={dark} className='structure__still' />
+			)}
 			{live && load && (
 				<Suspense fallback={null}>
 					<StructureScene
+						key={reduced ? 'still' : 'moving'}
 						className={`structure__canvas ${ready ? 'is-ready' : ''}`}
-						color={color}
-						gain={gain}
+						dark={dark}
+						animate={!reduced}
 						getProgress={getProgress}
 						onReady={() => setReady(true)}
 						onError={() => setFailed(true)}
