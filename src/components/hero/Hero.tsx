@@ -27,9 +27,9 @@ export default function Hero() {
 	const heroRef = useRef<HTMLElement>(null);
 	const progress = useRef(0);
 
-	// Light: lavender chrome. Dark: the same chrome at night, a graphite lavender over navy.
+	// Light: lavender chrome. Dark: the same chrome at night, graphite with a slight blue tint over navy.
 	const chromeColour: [number, number, number] = useMemo(
-		() => (dark ? [0.13, 0.13, 0.2] : [0.7, 0.7, 0.9]),
+		() => (dark ? [0.11, 0.14, 0.23] : [0.7, 0.7, 0.9]),
 		[dark],
 	);
 	const lineColour: [number, number, number] = dark ? [0.74, 0.88, 1] : [0.24, 0.2, 0.72];

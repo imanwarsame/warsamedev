@@ -63,7 +63,7 @@ export const projects: Project[] = [
 	{
 		title: 'AirPave',
 		featured: true,
-		category: 'Airport asset management',
+		category: 'Airport Pavement Management System',
 		imageUrl: null,
 		visual: 'runway',
 		confidential: true,
@@ -72,14 +72,10 @@ export const projects: Project[] = [
 		githubLink: null,
 		outcome:
 			'Pavement inspections logged on site from a phone, then turned into maintenance plans for airport owners.',
-		role: 'Technical product lead: product development and architecture',
+		role: 'Lead developer: software architecture and product development',
 		metric: { value: 'In operation', label: 'at airports across Europe and Asia' },
-		highlightShort:
-			'Shares one component library with the rest of the portfolio, so fixes and features land once.',
-		highlight:
-			'Built on a shared library of reusable components that the portfolio’s other asset management products also run on. Fixes and features land once, so maintenance costs fall and quality rises everywhere.',
 		description:
-			'An asset management system for airport pavements, in use at airports across Europe and Asia. Inspectors record defects on site from mobile devices; the platform plans maintenance and generates recommendations for airport owners. I shaped the product and architected and built it, then validated it in live operational environments. Its components are shared with the other products in the asset management portfolio I lead technically. Client details are confidential.',
+			'An asset management system for airport pavements, in use at airports across Europe and Asia. Inspectors record defects on site from mobile devices; the platform plans maintenance and generates recommendations for airport owners. As lead developer I owned the software architecture and product development. It has been validated in live operational environments. Its components are shared with the other products in the asset management portfolio I lead technically. Client details are confidential.',
 		technologies: [
 			'React',
 			'TypeScript',

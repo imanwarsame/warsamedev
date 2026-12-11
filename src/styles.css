@@ -1899,37 +1899,6 @@ img {
 }
 
 /* ==========================================================================
-   Project highlight ("Under the hood")
-   ========================================================================== */
-
-.card__highlight {
-	position: relative;
-	margin: 1.25rem 0 0;
-	padding: 0.9rem 1rem 0.95rem 1.1rem;
-	max-width: 60ch;
-	font-size: 0.9375rem;
-	line-height: 1.6;
-	color: var(--ink-2);
-	background: var(--accent-soft);
-	border-radius: var(--radius-sm);
-	border-left: 2px solid var(--accent);
-}
-
-.card__highlight span {
-	display: block;
-	margin-bottom: 0.25rem;
-	font-size: 0.6875rem;
-	font-weight: 600;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--accent);
-}
-
-.detail__highlight {
-	margin-top: 1.5rem;
-}
-
-/* ==========================================================================
    Page widths
    ========================================================================== */
 

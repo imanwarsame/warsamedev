@@ -35,7 +35,7 @@ Shadows: `--shadow-1` (rest) and `--shadow-2` (hover). Both are layered: a tight
 - Desktop compositions open up at 960px (nav links, feature rows side by side, hero 3D to the right).
 
 ## Hero
-Liquid chrome is lavender `[0.7, 0.7, 0.9]` by day and graphite lavender `[0.13, 0.13, 0.2]` on the navy page by night.
+Liquid chrome is lavender `[0.7, 0.7, 0.9]` by day and blue-tinted graphite `[0.11, 0.14, 0.23]` on the navy page by night.
 
 Three depth layers moved by the `--p` scroll variable: liquid chrome (slowest), the 3D bridge, then the text (fastest, fading). A veil gradient calms the chrome and guarantees contrast.
 
@@ -50,7 +50,6 @@ The role line keeps the scramble reveal. `DecryptedText` always exposes the real
 - Every flagship has `outcome`, `role` and one `metric` in `ProjectsData.tsx`. Set `featured: true` for between three and five projects.
 - Confidential work uses `visual` (runway, timeline, retaining-wall) instead of screenshots.
 - `liveEmbed` loads a demo inline on request (768px and up). `loopVideo` plays a short muted clip in place of the still.
-- `highlight` adds an "Under the hood" note (the detail view shows it in full; `highlightShort` is the card version) for engineering worth calling out (used on AirPave for the shared component library).
 
 ## Interaction
 - Cards tilt up to 4 degrees towards a fine pointer, lift 4px and catch a soft highlight (`TiltCard`). Nothing happens on touch devices or with reduced motion.
