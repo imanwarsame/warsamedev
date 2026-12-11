@@ -17,8 +17,8 @@ export default function OffTheClock() {
 					id='otc-title'
 					index='03'
 					label='Off the clock'
-					title='Buildings through a lens, and books I love.'
-					intro='I photograph architecture wherever I travel. These are some of my favourite books.'
+					title='Buildings through a lens, and the books that shaped me.'
+					intro='I photograph architecture wherever I travel, and I read widely.'
 				/>
 
 				<Reveal className='otc-block'>
@@ -49,10 +49,13 @@ export default function OffTheClock() {
 
 				<Reveal className='otc-block' delay={80}>
 					<div className='otc-block__head'>
-						<h3 className='otc-block__title'>Favourite books</h3>
-						<p className='otc-block__note'>From engineering and leadership to novels I keep coming back to</p>
+						<h3 className='otc-block__title'>Books that stayed with me</h3>
+						<p className='otc-block__note'>
+							A collection of books that have shaped my thinking and inspired my approach to engineering,
+							leadership and life, as well as a few of my favourite fiction reads.
+						</p>
 					</div>
-					<ul className='shelf' aria-label='Favourite books'>
+					<ul className='shelf' aria-label='Books that stayed with me'>
 						{books.map((b) => (
 							<li key={b.title} className='shelf__book'>
 								<span className='shelf__cover'>

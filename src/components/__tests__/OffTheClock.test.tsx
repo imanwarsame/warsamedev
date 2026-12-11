@@ -12,7 +12,7 @@ describe('OffTheClock', () => {
 		expect(
 			screen.getByRole('heading', {
 				level: 2,
-				name: 'Buildings through a lens, and books I love.',
+				name: 'Buildings through a lens, and the books that shaped me.',
 			}),
 		).toBeDefined();
 	});
@@ -28,9 +28,9 @@ describe('OffTheClock', () => {
 		expect(screen.queryByText(/\d+ photos/)).toBeNull();
 	});
 
-	test('shows every favourite book with its author', () => {
+	test('shows every book on the shelf with its author', () => {
 		render(<OffTheClock />);
-		const shelf = screen.getByRole('list', { name: 'Favourite books' });
+		const shelf = screen.getByRole('list', { name: 'Books that stayed with me' });
 		expect(within(shelf).getAllByRole('listitem')).toHaveLength(books.length);
 		expect(within(shelf).getByText(books[0].title)).toBeDefined();
 		expect(within(shelf).getAllByText(books[0].author).length).toBeGreaterThan(0);

@@ -27,7 +27,7 @@ export default function Hero() {
 	const heroRef = useRef<HTMLElement>(null);
 	const progress = useRef(0);
 
-	// Light: lavender chrome. Dark: the same chrome at night, a graphite lavender on ink.
+	// Light: lavender chrome. Dark: the same chrome at night, a graphite lavender over navy.
 	const chromeColour: [number, number, number] = useMemo(
 		() => (dark ? [0.13, 0.13, 0.2] : [0.7, 0.7, 0.9]),
 		[dark],

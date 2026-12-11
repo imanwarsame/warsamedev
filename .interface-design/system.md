@@ -11,9 +11,9 @@ All colours, shadows and spacing are CSS variables in `src/styles.css`, keyed on
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#f4f3fb` | `#0b0b17` | page |
-| `--bg-elev` | `#ffffff` | `#14141f` | cards, form, proof strip |
-| `--bg-tint` | `#ecebf8` | `#101019` | Credentials band, media wells |
+| `--bg` | `#f4f3fb` | `#070d1f` | page |
+| `--bg-elev` | `#ffffff` | `#0e1628` | cards, form, proof strip |
+| `--bg-tint` | `#ecebf8` | `#0b1225` | Credentials band, media wells |
 | `--ink` | `#0f1222` | `#f4f5ff` | headings, primary text |
 | `--ink-2` | `#464a62` | `#b4bbd0` | body text (7:1 or better) |
 | `--ink-3` | `#5c6079` | `#8f97b0` | meta, labels (4.5:1 or better) |
@@ -27,7 +27,7 @@ Shadows: `--shadow-1` (rest) and `--shadow-2` (hover). Both are layered: a tight
 - Section titles: `clamp(1.875rem, ..., 3.25rem)`, weight 600, tracking -0.025em, `text-wrap: balance`.
 - Copy: left-aligned, at most two or three short lines per block, measure 30 to 40ch.
 - Eyebrow: 12px, 600, 0.14em tracking, uppercase, accent, with a numbered index (`01`).
-- No em dashes in copy.
+- No em dashes, en dashes or Oxford commas anywhere in copy (site and articles).
 
 ## Layout
 - Mobile-first. `.shell` is `min(100% - 2 * gutter, 1200px)`; gutter is 20px on phones, 40px from 768px.
@@ -35,7 +35,7 @@ Shadows: `--shadow-1` (rest) and `--shadow-2` (hover). Both are layered: a tight
 - Desktop compositions open up at 960px (nav links, feature rows side by side, hero 3D to the right).
 
 ## Hero
-Liquid chrome is lavender `[0.7, 0.7, 0.9]` by day and graphite lavender `[0.13, 0.13, 0.2]` on ink by night.
+Liquid chrome is lavender `[0.7, 0.7, 0.9]` by day and graphite lavender `[0.13, 0.13, 0.2]` on the navy page by night.
 
 Three depth layers moved by the `--p` scroll variable: liquid chrome (slowest), the 3D bridge, then the text (fastest, fading). A veil gradient calms the chrome and guarantees contrast.
 
@@ -43,7 +43,7 @@ The bridge (`src/components/structure`) is one geometry rendered two ways:
 - Live: `ogl` WebGL lines that construct themselves, then follow the cursor and scroll. Code-split and requested on idle.
 - Static SVG of the same geometry for reduced motion, low-power devices (save-data, under 4 GB memory or under 4 cores) and no WebGL.
 
-The role line keeps the scramble reveal. `DecryptedText` always exposes the real text to screen readers, reserves layout, skips the scramble with reduced motion, and restores the real text on every exit path.
+The role line keeps the scramble reveal. `DecryptedText` always exposes the real text to screen readers, reserves layout, skips the scramble with reduced motion and restores the real text on every exit path.
 
 ## Work
 - First two flagships: large feature rows (media 7/12, text 5/12, alternating). The rest: three-column cards.
@@ -65,14 +65,14 @@ Minimal: a hairline pill with one disc. By day a small sun on the left; switchin
 
 ## Pages
 - `.shell--narrow` (760px) for reading: Writing list and articles. `.shell--wide` (1400px) for the gallery.
-- Articles: date, title and arrow rows. Article pages have a reading-progress hairline, a date and reading-time eyebrow, `.prose` typography, and older/newer links.
+- Articles: date, title and arrow rows. Article pages have a reading-progress hairline, a date and reading-time eyebrow, `.prose` typography and older/newer links.
 - Photography: masonry with shortest-column placement, 1/2/3 columns. Tiles reserve their aspect ratio and fade in once loaded. A full-screen lightbox supports arrow keys and swipe.
 - Every page ends with `SiteFooter`.
 
 ## Photos
-Add `P<n>.jpg` to `src/assets/Photos`, then run `python3 scripts/make-photo-thumbs.py`. It writes a 1000px WebP thumbnail per photo (about 60 KB), downscales originals over 2560px, and prints the entries to paste into `PhotographyData.tsx`. Pages show thumbnails; only the lightbox loads the original.
+Add `P<n>.jpg` to `src/assets/Photos`, then run `python3 scripts/make-photo-thumbs.py`. It writes a 1000px WebP thumbnail per photo (about 60 KB), downscales originals over 2560px and prints the entries to paste into `PhotographyData.tsx`. Pages show thumbnails; only the lightbox loads the original.
 
 ## Performance
-- The liquid chrome renders at 0.5 (phones) or 0.7 (desktop) resolution with no supersampling, and pauses when off-screen or the tab is hidden.
+- The liquid chrome renders at 0.5 (phones) or 0.7 (desktop) resolution with no supersampling and pauses when off-screen or the tab is hidden.
 - The emailjs SDK loads on form submit.
 - With reduced motion, the chrome is a single still frame and all transforms are disabled.

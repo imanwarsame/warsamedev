@@ -68,7 +68,7 @@ const getYouTubeEmbedUrl = (url: string): string => {
 
 const isInternal = (href: string) => href.startsWith('/');
 
-/** Still, loop, or abstract illustration, in a fixed aspect ratio. */
+/** Still, loop or abstract illustration, in a fixed aspect ratio. */
 export function ProjectMedia({
 	project,
 	priority = false,

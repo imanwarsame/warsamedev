@@ -1,11 +1,7 @@
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { screen } from '@testing-library/react';
 import { render } from '../../test-utils';
 import Credentials from '../credentials/Credentials';
-
-vi.mock('../countUp/CountUp', () => ({
-	default: ({ to }: { to: number }) => <span data-testid='count-up'>{to}</span>,
-}));
 
 describe('Credentials', () => {
 	test('leads with a positioning statement', () => {
@@ -30,18 +26,9 @@ describe('Credentials', () => {
 		).toBeDefined();
 	});
 
-	test('animates the stats and gives screen readers the final values', () => {
-		render(<Credentials />);
-		expect(screen.getAllByTestId('count-up').map((e) => e.textContent)).toEqual([
-			'7',
-			'5',
-			'2',
-			'3',
-		]);
-		expect(
-			screen.getByText('products in the asset management portfolio I lead technically'),
-		).toBeDefined();
-		expect(screen.getByText('years delivering engineering and software')).toBeDefined();
-		expect(screen.getByText('7+', { selector: '.visually-hidden' })).toBeDefined();
+	test('has no stats row: the proof is the credentials and the work', () => {
+		const { container } = render(<Credentials />);
+		expect(container.querySelector('.stats')).toBeNull();
+		expect(screen.getByText(/Seven years at Ramboll/)).toBeDefined();
 	});
 });
