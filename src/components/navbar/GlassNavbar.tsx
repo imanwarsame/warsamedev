@@ -15,11 +15,12 @@ type NavItem =
 const items: NavItem[] = [
 	{ label: 'Work', kind: 'section', id: 'work' },
 	{ label: 'Credentials', kind: 'section', id: 'credentials' },
+	{ label: 'Off the clock', kind: 'section', id: 'off-the-clock' },
 	{ label: 'Writing', kind: 'route', to: '/articles' },
 	{ label: 'More', kind: 'route', to: '/more' },
 ];
 
-const SECTION_IDS = ['work', 'credentials', 'contact'];
+const SECTION_IDS = ['work', 'credentials', 'off-the-clock', 'contact'];
 
 /** Which home-page section is in the middle of the viewport. */
 function useActiveSection(enabled: boolean): string | null {

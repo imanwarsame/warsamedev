@@ -6,7 +6,6 @@ import { lightTheme, darkTheme } from '../theme';
 import { useDevStore } from './store';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
-import { usePerformanceMonitor } from './hooks/usePerformanceMonitor';
 import { useArticles } from './hooks/useArticles';
 
 // Lazy load components to reduce initial bundle size
@@ -28,11 +27,6 @@ export default function App() {
 	useEffect(() => {
 		if (!hash) window.scrollTo(0, 0);
 	}, [pathname, hash]);
-
-	// Monitor performance in development
-	if (process.env.NODE_ENV === 'development') {
-		usePerformanceMonitor();
-	}
 
 	return (
 		<MantineProvider theme={theme} forceColorScheme={darkMode ? 'dark' : 'light'}>

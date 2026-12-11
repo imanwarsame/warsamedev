@@ -4,7 +4,7 @@
 Premium, calm, confident. A technical product lead who is also a chartered civil engineer and a hands-on developer. Fewer elements, better executed. Depth is used with restraint: one signature 3D moment, soft layered shadows, subtle pointer and scroll response.
 
 ## Narrative
-Home: Hero, 01 Selected work, 02 Credentials, 03 Contact. Everything else (side projects, writing, reading, photography) lives on `/more`.
+Home: Hero, 01 Selected work, 02 Credentials, 03 Off the clock (photo mosaic and bookshelf, for personality), 04 Contact. Contact invites interesting problems, not job offers. Side projects and a writing list live on `/more`; `/articles` and `/photography` are full pages.
 
 ## Tokens
 All colours, shadows and spacing are CSS variables in `src/styles.css`, keyed on Mantine's `data-mantine-color-scheme`. Use the variables, not hex values.
@@ -48,6 +48,7 @@ The role line keeps the scramble reveal. `DecryptedText` always exposes the real
 - Every flagship has `outcome`, `role` and one `metric` in `ProjectsData.tsx`. Set `featured: true` for between three and five projects.
 - Confidential work uses `visual` (runway, timeline, retaining-wall) instead of screenshots.
 - `liveEmbed` loads a demo inline on request (768px and up). `loopVideo` plays a short muted clip in place of the still.
+- `highlight` adds an "Under the hood" note for engineering worth calling out (used on AirPave for the shared component library).
 
 ## Interaction
 - Cards tilt up to 4 degrees towards a fine pointer, lift 4px and catch a soft highlight (`TiltCard`). Nothing happens on touch devices or with reduced motion.
@@ -55,7 +56,19 @@ The role line keeps the scramble reveal. `DecryptedText` always exposes the real
 - Touch targets are 44px minimum; menu rows are 52px.
 
 ## Navigation
-Floating glass pill. Background is 86% opaque on phones (and once scrolled on desktop) so content never shows through. Links: Work, Credentials (scroll), Writing, More (routes), plus the "Get in touch" primary button. Active state comes from a scrollspy on home and from the route elsewhere (`aria-current="page"`). Below 960px the links move into a disclosure menu.
+Floating glass pill. Background is 86% opaque on phones (and once scrolled on desktop) so content never shows through. Links: Work, Credentials, Off the clock (scroll), Writing, More (routes), plus the "Get in touch" primary button. Active state comes from a scrollspy on home and from the route elsewhere (`aria-current="page"`). Below 960px the links move into a disclosure menu.
+
+## Theme toggle
+A day/night skyline in a 66 by 44 button: the sun and moon share an orbit that turns 180 degrees, stars fade in, the bridge and water change colour and the city's windows light up one by one. The page change itself is a circular reveal from the button (View Transitions API), with an instant switch when the API is missing or motion is reduced.
+
+## Pages
+- `.shell--narrow` (760px) for reading: Writing list and articles. `.shell--wide` (1400px) for the gallery.
+- Articles: date, title and arrow rows. Article pages have a reading-progress hairline, a date and reading-time eyebrow, `.prose` typography, and older/newer links.
+- Photography: masonry with shortest-column placement, 1/2/3 columns. Tiles reserve their aspect ratio and fade in once loaded. A full-screen lightbox supports arrow keys and swipe.
+- Every page ends with `SiteFooter`.
+
+## Photos
+Add `P<n>.jpg` to `src/assets/Photos`, then run `python3 scripts/make-photo-thumbs.py`. It writes a 1000px WebP thumbnail per photo (about 60 KB), downscales originals over 2560px, and prints the entries to paste into `PhotographyData.tsx`. Pages show thumbnails; only the lightbox loads the original.
 
 ## Performance
 - The liquid chrome renders at 0.5 (phones) or 0.7 (desktop) resolution with no supersampling, and pauses when off-screen or the tab is hidden.

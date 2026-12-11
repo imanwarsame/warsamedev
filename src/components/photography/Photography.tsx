@@ -1,399 +1,160 @@
-import { Box, Container, Title, Text, Modal, Stack, useMantineTheme } from '@mantine/core';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { IconChevronLeft, IconChevronRight, IconCamera } from '@tabler/icons-react';
-import { photos } from './PhotographyData.tsx';
-import type { Photo } from './PhotographyData.tsx';
-import { useDevStore } from '../../store';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Modal } from '@mantine/core';
+import { IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react';
+import { photos } from './PhotographyData';
+import type { Photo } from './PhotographyData';
+import SiteFooter from '../ui/SiteFooter';
 
-function useViewportWidth() {
-	const [width, setWidth] = useState(() => window.innerWidth);
-
+function useColumnCount() {
+	const get = () => (window.innerWidth < 640 ? 1 : window.innerWidth < 1100 ? 2 : 3);
+	const [count, setCount] = useState(get);
 	useEffect(() => {
-		const onResize = () => setWidth(window.innerWidth);
+		const onResize = () => setCount(get());
 		window.addEventListener('resize', onResize);
 		return () => window.removeEventListener('resize', onResize);
 	}, []);
-
-	return width;
+	return count;
 }
 
-function usePrefersReducedMotion() {
-	const [prefersReducedMotion, setPrefersReducedMotion] = useState(
-		() => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-	);
-
-	useEffect(() => {
-		const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-		const onChange = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches);
-		mediaQuery.addEventListener('change', onChange);
-		return () => mediaQuery.removeEventListener('change', onChange);
-	}, []);
-
-	return prefersReducedMotion;
-}
-
-/** Individual photo item: observes intersection then fades in once loaded */
-function PhotoItem({
-	photo,
-	index,
-	onOpen,
-	reducedMotion,
-}: {
-	photo: Photo;
-	index: number;
-	onOpen: (i: number) => void;
-	reducedMotion: boolean;
-}) {
+/** One thumbnail: fades in once loaded, opens the lightbox. */
+function PhotoTile({ photo, index, onOpen }: { photo: Photo; index: number; onOpen: (i: number) => void }) {
 	const [loaded, setLoaded] = useState(false);
-	const [hovered, setHovered] = useState(false);
-
-	const reveal = reducedMotion || loaded;
-
 	return (
-		<div
+		<button
+			type='button'
+			className={`gallery__tile ${loaded ? 'is-loaded' : ''}`}
 			onClick={() => onOpen(index)}
-			role='button'
-			tabIndex={0}
-			aria-label={`View photo ${photo.id}`}
-			onMouseEnter={() => setHovered(true)}
-			onMouseLeave={() => setHovered(false)}
-			onKeyDown={(e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
-					e.preventDefault();
-					onOpen(index);
-				}
-			}}
-			style={{
-				breakInside: 'avoid',
-				marginBottom: 16,
-				borderRadius: 12,
-				overflow: 'hidden',
-				cursor: 'pointer',
-				position: 'relative',
-				opacity: reveal ? 1 : 0,
-				transform: reveal ? 'translateY(0)' : 'translateY(12px)',
-				boxShadow: hovered ? '0 12px 32px rgba(0, 0, 0, 0.15)' : 'none',
-				transition: reducedMotion
-					? 'none'
-					: 'opacity 0.5s ease, transform 0.5s ease, box-shadow 0.25s ease',
-			}}
+			aria-label={photo.title ? `Open ${photo.title}` : `Open photo ${photo.id} of ${photos.length}`}
+			style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
 		>
 			<img
-				src={photo.src}
-				alt={photo.title || `Photo ${photo.id}`}
+				src={photo.thumb}
+				alt=''
 				width={photo.width}
 				height={photo.height}
-				loading='lazy'
+				loading={index < 3 ? 'eager' : 'lazy'}
 				decoding='async'
 				onLoad={() => setLoaded(true)}
-				style={{
-					display: 'block',
-					width: '100%',
-					height: 'auto',
-					borderRadius: 12,
-					transition: reducedMotion ? 'none' : 'filter 0.3s ease',
-				}}
 			/>
-			{photo.title && reveal && (
-				<div
-					style={{
-						position: 'absolute',
-						inset: 0,
-						background: 'linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, transparent 50%)',
-						opacity: hovered ? 1 : 0,
-						transition: reducedMotion ? 'none' : 'opacity 0.3s ease',
-						display: 'flex',
-						alignItems: 'flex-end',
-						padding: 16,
-						borderRadius: 12,
-						pointerEvents: 'none',
-					}}
-				>
-					<span
-						style={{
-							color: '#fff',
-							fontSize: '0.9rem',
-							fontWeight: 500,
-							textShadow: '0 1px 4px rgba(0, 0, 0, 0.4)',
-						}}
-					>
-						{photo.title}
-					</span>
-				</div>
-			)}
-		</div>
+			{photo.title && <span className='gallery__caption'>{photo.title}</span>}
+		</button>
 	);
 }
 
 export default function Photography() {
-	const { darkMode } = useDevStore();
-	const theme = useMantineTheme();
-	const currentYear = new Date().getFullYear();
-	const viewportWidth = useViewportWidth();
-	const reducedMotion = usePrefersReducedMotion();
-	const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-	const [lightboxHovered, setLightboxHovered] = useState<'prev' | 'next' | null>(null);
+	const columnCount = useColumnCount();
+	const [open, setOpen] = useState<number | null>(null);
+	const touchStart = useRef<number | null>(null);
 
-	const isMobile = viewportWidth <= 600;
-	const isTablet = viewportWidth <= 1100;
-	const columnCount = isMobile ? 1 : isTablet ? 2 : 3;
-	const columnGap = isMobile ? 12 : 16;
-	const pageTopPadding = isMobile ? 100 : 120;
-	const navButtonSize = isMobile ? 36 : 44;
-
-	// Distribute photos into columns by always placing the next photo
-	// into the shortest column (by cumulative aspect-ratio height).
+	// Masonry: place each photo in the currently shortest column, preserving reading order.
 	const columns = useMemo(() => {
-		const cols: { photo: Photo; index: number }[][] = Array.from(
-			{ length: columnCount },
-			() => [],
-		);
+		const cols: { photo: Photo; index: number }[][] = Array.from({ length: columnCount }, () => []);
 		const heights = new Array(columnCount).fill(0);
-
-		for (let i = 0; i < photos.length; i++) {
+		photos.forEach((photo, index) => {
 			const shortest = heights.indexOf(Math.min(...heights));
-			cols[shortest].push({ photo: photos[i], index: i });
-			heights[shortest] += photos[i].height / photos[i].width;
-		}
-
+			cols[shortest].push({ photo, index });
+			heights[shortest] += photo.height / photo.width;
+		});
 		return cols;
 	}, [columnCount]);
 
-	const openLightbox = (index: number) => setLightboxIndex(index);
-	const closeLightbox = () => setLightboxIndex(null);
+	const close = () => setOpen(null);
+	const step = useCallback(
+		(delta: number) => setOpen((i) => (i === null ? i : (i + delta + photos.length) % photos.length)),
+		[],
+	);
 
-	const goNext = useCallback(() => {
-		if (lightboxIndex === null) return;
-		setLightboxIndex((lightboxIndex + 1) % photos.length);
-	}, [lightboxIndex]);
-
-	const goPrev = useCallback(() => {
-		if (lightboxIndex === null) return;
-		setLightboxIndex((lightboxIndex - 1 + photos.length) % photos.length);
-	}, [lightboxIndex]);
-
-	// Keyboard navigation
 	useEffect(() => {
-		if (lightboxIndex === null) return;
-
-		const handleKey = (e: KeyboardEvent) => {
-			if (e.key === 'ArrowRight') goNext();
-			else if (e.key === 'ArrowLeft') goPrev();
-			else if (e.key === 'Escape') closeLightbox();
+		if (open === null) return;
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === 'ArrowRight') step(1);
+			else if (e.key === 'ArrowLeft') step(-1);
 		};
+		window.addEventListener('keydown', onKey);
+		// Warm the neighbours so stepping feels instant.
+		[1, -1].forEach((d) => {
+			const img = new Image();
+			img.src = photos[(open + d + photos.length) % photos.length].src;
+		});
+		return () => window.removeEventListener('keydown', onKey);
+	}, [open, step]);
 
-		window.addEventListener('keydown', handleKey);
-		return () => window.removeEventListener('keydown', handleKey);
-	}, [lightboxIndex, goNext, goPrev]);
-
-	const currentPhoto = lightboxIndex !== null ? photos[lightboxIndex] : null;
+	const current = open !== null ? photos[open] : null;
 
 	return (
-		<div
-			style={{
-				minHeight: '100vh',
-				paddingTop: pageTopPadding,
-				paddingBottom: 60,
-				background: darkMode
-					? theme.other?.darkBackground || '#0f0f0f'
-					: theme.other?.lightBackground || '#ffffff',
-			}}
-		>
-			<Container size='xl'>
-				<Stack gap='xs' mb='xl' align='center'>
-					<Title
-						order={1}
-						style={{
-							fontSize: 'clamp(2rem, 5vw, 3rem)',
-							fontWeight: 700,
-							color: darkMode ? '#fafafa' : '#18181b',
-						}}
-					>
-						Photography
-					</Title>
-					<Text size='lg' c='dimmed' maw={600} ta='center'>
-						A collection of moments captured through my lens.
-					</Text>
-				</Stack>
+		<main className='page'>
+			<div className='shell shell--wide'>
+				<header className='page__header'>
+					<p className='eyebrow'>Photography</p>
+					<h1 className='page__title'>Architecture and places, through my lens.</h1>
+					<p className='section-intro'>
+						Buildings, structures and streets from London to Tokyo. {photos.length} photographs.
+					</p>
+				</header>
 
-				{photos.length === 0 ? (
-					<div
-						style={{
-							display: 'flex',
-							flexDirection: 'column',
-							alignItems: 'center',
-							justifyContent: 'center',
-							minHeight: '40vh',
-							opacity: 0.5,
-						}}
-					>
-						<IconCamera size={64} stroke={1.2} color={darkMode ? '#71717a' : '#a1a1aa'} />
-						<Text size='lg' c='dimmed' mt='md'>
-							Photos coming soon
-						</Text>
-					</div>
-				) : (
-					<div
-						style={{
-							display: 'flex',
-							gap: columnGap,
-							alignItems: 'flex-start',
-						}}
-					>
-						{columns.map((col, colIndex) => (
-							<div key={colIndex} style={{ flex: 1, minWidth: 0 }}>
-								{col.map(({ photo, index }) => (
-									<PhotoItem
-										key={photo.id}
-										photo={photo}
-										index={index}
-										onOpen={openLightbox}
-										reducedMotion={reducedMotion}
-									/>
-								))}
-							</div>
-						))}
-					</div>
-				)}
+				<div className='gallery'>
+					{columns.map((col, c) => (
+						<div className='gallery__column' key={c}>
+							{col.map(({ photo, index }) => (
+								<PhotoTile key={photo.id} photo={photo} index={index} onOpen={setOpen} />
+							))}
+						</div>
+					))}
+				</div>
 
-				{/* Footer */}
-				<Box
-					style={{
-						marginTop: '4vh',
-						paddingTop: '2vh',
-						borderTop: `1px solid ${theme.colors.gray[3]}`,
-						textAlign: 'center',
-					}}
-				>
-					<Text size='sm' c='dimmed'>
-						© {currentYear} Iman Warsame
-					</Text>
-				</Box>
-			</Container>
+				<SiteFooter />
+			</div>
 
-			{/* Lightbox Modal */}
 			<Modal
-				opened={lightboxIndex !== null}
-				onClose={closeLightbox}
-				size='auto'
-				centered
+				opened={current !== null}
+				onClose={close}
+				fullScreen
 				withCloseButton={false}
-				overlayProps={{ backgroundOpacity: 0.85, blur: 4 }}
 				padding={0}
-				radius='md'
-				styles={{
-					content: {
-						background: 'transparent',
-						boxShadow: 'none',
-						maxWidth: '95vw',
-						maxHeight: '95vh',
-						overflow: 'visible',
-					},
-					body: {
-						padding: 0,
-						position: 'relative',
-					},
-				}}
+				zIndex={1200}
+				transitionProps={{ transition: 'fade', duration: 200 }}
+				classNames={{ content: 'lightbox', body: 'lightbox__body' }}
+				aria-label='Photo viewer'
 			>
-				{currentPhoto && (
-					<div style={{ position: 'relative' }}>
+				{current && (
+					<div
+						className='lightbox__stage'
+						onTouchStart={(e) => (touchStart.current = e.touches[0].clientX)}
+						onTouchEnd={(e) => {
+							if (touchStart.current === null) return;
+							const dx = e.changedTouches[0].clientX - touchStart.current;
+							if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+							touchStart.current = null;
+						}}
+					>
 						<img
-							src={currentPhoto.src}
-							alt={currentPhoto.title || `Photo ${currentPhoto.id}`}
-							style={{
-								maxWidth: '90vw',
-								maxHeight: '80vh',
-								objectFit: 'contain',
-								borderRadius: 8,
-								display: 'block',
-								margin: '0 auto',
-							}}
+							key={current.id}
+							className='lightbox__image'
+							src={current.src}
+							alt={current.title || `Photo ${current.id}`}
+							width={current.width}
+							height={current.height}
 						/>
-
-						{photos.length > 1 && (
-							<>
-								<button
-									type='button'
-									onClick={(e) => {
-										e.stopPropagation();
-										goPrev();
-									}}
-									onMouseEnter={() => setLightboxHovered('prev')}
-									onMouseLeave={() => setLightboxHovered(null)}
-									aria-label='Previous photo'
-									style={{
-										position: 'absolute',
-										top: '50%',
-										left: 12,
-										transform: 'translateY(-50%)',
-										zIndex: 10,
-										background:
-											lightboxHovered === 'prev' ? 'rgba(0, 0, 0, 0.6)' : 'rgba(0, 0, 0, 0.4)',
-										border: 'none',
-										borderRadius: '50%',
-										width: navButtonSize,
-										height: navButtonSize,
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-										cursor: 'pointer',
-										color: '#fff',
-										transition: reducedMotion ? 'none' : 'background 0.2s ease',
-										backdropFilter: 'blur(8px)',
-									}}
-								>
-									<IconChevronLeft size={24} />
+						<div className='lightbox__bar'>
+							<span className='lightbox__count'>
+								{current.title && `${current.title} · `}
+								{(open ?? 0) + 1} / {photos.length}
+							</span>
+							<div className='lightbox__controls'>
+								<button type='button' className='lightbox__button' onClick={() => step(-1)} aria-label='Previous photo'>
+									<IconChevronLeft size={22} />
 								</button>
-								<button
-									type='button'
-									onClick={(e) => {
-										e.stopPropagation();
-										goNext();
-									}}
-									onMouseEnter={() => setLightboxHovered('next')}
-									onMouseLeave={() => setLightboxHovered(null)}
-									aria-label='Next photo'
-									style={{
-										position: 'absolute',
-										top: '50%',
-										right: 12,
-										transform: 'translateY(-50%)',
-										zIndex: 10,
-										background:
-											lightboxHovered === 'next' ? 'rgba(0, 0, 0, 0.6)' : 'rgba(0, 0, 0, 0.4)',
-										border: 'none',
-										borderRadius: '50%',
-										width: navButtonSize,
-										height: navButtonSize,
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-										cursor: 'pointer',
-										color: '#fff',
-										transition: reducedMotion ? 'none' : 'background 0.2s ease',
-										backdropFilter: 'blur(8px)',
-									}}
-								>
-									<IconChevronRight size={24} />
+								<button type='button' className='lightbox__button' onClick={() => step(1)} aria-label='Next photo'>
+									<IconChevronRight size={22} />
 								</button>
-							</>
-						)}
-
-						<Text
-							c={darkMode ? '#a1a1aa' : '#71717a'}
-							style={{
-								textAlign: 'center',
-								marginTop: 12,
-								fontSize: '0.85rem',
-								opacity: 0.7,
-							}}
-						>
-							{currentPhoto.title && `${currentPhoto.title} · `}
-							{(lightboxIndex ?? 0) + 1} / {photos.length}
-						</Text>
+								<button type='button' className='lightbox__button' onClick={close} aria-label='Close photo viewer'>
+									<IconX size={22} />
+								</button>
+							</div>
+						</div>
 					</div>
 				)}
 			</Modal>
-		</div>
+		</main>
 	);
 }

@@ -8,12 +8,15 @@ vi.mock('../projects/Projects', () => ({ default: () => <div data-testid='projec
 vi.mock('../credentials/Credentials', () => ({
 	default: () => <div data-testid='credentials' />,
 }));
+vi.mock('../offTheClock/OffTheClock', () => ({
+	default: () => <div data-testid='off-the-clock' />,
+}));
 vi.mock('../contact/Contact', () => ({ default: () => <div data-testid='contact' /> }));
 
 describe('Home', () => {
-	test('tells the story in order: hero, work, credentials, contact', () => {
+	test('tells the story in order: hero, work, credentials, off the clock, contact', () => {
 		render(<Home />);
-		const order = ['hero', 'projects', 'credentials', 'contact'].map((id) =>
+		const order = ['hero', 'projects', 'credentials', 'off-the-clock', 'contact'].map((id) =>
 			screen.getByTestId(id),
 		);
 		for (let i = 1; i < order.length; i++) {
