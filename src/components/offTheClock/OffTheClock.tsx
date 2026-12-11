@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { IconArrowUpRight } from '@tabler/icons-react';
-import { featuredPhotos, photos } from '../photography/PhotographyData';
+import { featuredPhotos } from '../photography/PhotographyData';
 import { books } from '../books/BooksData';
 import SectionHeader from '../ui/SectionHeader';
 import Reveal from '../ui/Reveal';
@@ -17,15 +17,15 @@ export default function OffTheClock() {
 					id='otc-title'
 					index='03'
 					label='Off the clock'
-					title='Buildings through a lens, and a stack of books.'
-					intro='I photograph architecture wherever I travel, and read about how big things get built.'
+					title='Buildings through a lens, and books I love.'
+					intro='I photograph architecture wherever I travel. These are some of my favourite books.'
 				/>
 
 				<Reveal className='otc-block'>
 					<div className='otc-block__head'>
 						<h3 className='otc-block__title'>Photography</h3>
 						<Link className='text-link' to='/photography'>
-							All {photos.length} photos
+							See the gallery
 							<IconArrowUpRight size={16} aria-hidden='true' />
 						</Link>
 					</div>
@@ -49,10 +49,10 @@ export default function OffTheClock() {
 
 				<Reveal className='otc-block' delay={80}>
 					<div className='otc-block__head'>
-						<h3 className='otc-block__title'>On the shelf</h3>
-						<p className='otc-block__note'>Engineering, leadership and a few favourite novels</p>
+						<h3 className='otc-block__title'>Favourite books</h3>
+						<p className='otc-block__note'>From engineering and leadership to novels I keep coming back to</p>
 					</div>
-					<ul className='shelf' aria-label='Books I recommend'>
+					<ul className='shelf' aria-label='Favourite books'>
 						{books.map((b) => (
 							<li key={b.title} className='shelf__book'>
 								<span className='shelf__cover'>

@@ -35,8 +35,9 @@ vi.mock('../projects/ProjectsData', () => {
 			imageUrl: null,
 			visual: 'runway',
 			confidential: true,
-			metric: { value: 'Europe & Asia', label: 'airports running it' },
+			metric: { value: 'In operation', label: 'at airports across Europe and Asia' },
 			role: 'Technical product lead and architect',
+			highlightShort: 'Shares one component library.',
 			highlight: 'Built on a shared component library.',
 			videoUrl: null,
 		},
@@ -64,7 +65,7 @@ describe('Projects (Selected work)', () => {
 		for (const title of ['GPI Designer', 'Track the Tube', 'AirPave', 'HS2']) {
 			expect(screen.getByRole('heading', { name: title })).toBeDefined();
 		}
-		for (const metric of ['Live', '11 lines', 'Europe & Asia', '£3m+']) {
+		for (const metric of ['Live', '11 lines', 'In operation', '£3m+']) {
 			expect(screen.getByText(metric)).toBeDefined();
 		}
 	});
@@ -80,7 +81,8 @@ describe('Projects (Selected work)', () => {
 		const notes = container.querySelectorAll('.card__highlight');
 		expect(notes).toHaveLength(1);
 		expect(notes[0].textContent).toContain('Under the hood');
-		expect(notes[0].textContent).toContain('Built on a shared component library.');
+		expect(notes[0].textContent).toContain('Shares one component library.');
+		expect(notes[0].textContent).not.toContain('Built on');
 	});
 
 	test('loads the live demo only on request', () => {
@@ -109,5 +111,11 @@ describe('Projects (Selected work)', () => {
 		render(<Projects />);
 		fireEvent.click(screen.getByRole('button', { name: 'Open details for GPI Designer' }));
 		expect(screen.getByText('Decking configurator.')).toBeDefined();
+	});
+
+	test('shows the full engineering note in the detail view', () => {
+		render(<Projects />);
+		fireEvent.click(screen.getByRole('button', { name: 'AirPave' }));
+		expect(screen.getByText('Built on a shared component library.')).toBeDefined();
 	});
 });

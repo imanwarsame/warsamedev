@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { render } from '../../test-utils';
 import OffTheClock from '../offTheClock/OffTheClock';
 import { books } from '../books/BooksData';
-import { featuredPhotos, photos } from '../photography/PhotographyData';
+import { featuredPhotos } from '../photography/PhotographyData';
 
 describe('OffTheClock', () => {
 	test('is a labelled section the nav can scroll to', () => {
@@ -12,7 +12,7 @@ describe('OffTheClock', () => {
 		expect(
 			screen.getByRole('heading', {
 				level: 2,
-				name: 'Buildings through a lens, and a stack of books.',
+				name: 'Buildings through a lens, and books I love.',
 			}),
 		).toBeDefined();
 	});
@@ -23,12 +23,14 @@ describe('OffTheClock', () => {
 		const links = within(mosaic).getAllByRole('link');
 		expect(links).toHaveLength(featuredPhotos.length);
 		links.forEach((l) => expect(l.getAttribute('href')).toBe('/photography'));
-		expect(screen.getByRole('link', { name: `All ${photos.length} photos` })).toBeDefined();
+		expect(screen.getByRole('link', { name: 'See the gallery' })).toBeDefined();
+		// No hard-coded photo count, so adding or removing photos never dates the copy.
+		expect(screen.queryByText(/\d+ photos/)).toBeNull();
 	});
 
-	test('puts every book on the shelf with its author', () => {
+	test('shows every favourite book with its author', () => {
 		render(<OffTheClock />);
-		const shelf = screen.getByRole('list', { name: 'Books I recommend' });
+		const shelf = screen.getByRole('list', { name: 'Favourite books' });
 		expect(within(shelf).getAllByRole('listitem')).toHaveLength(books.length);
 		expect(within(shelf).getByText(books[0].title)).toBeDefined();
 		expect(within(shelf).getAllByText(books[0].author).length).toBeGreaterThan(0);

@@ -28,22 +28,6 @@ import type { Project } from './Projects';
 
 export const projects: Project[] = [
 	{
-		title: 'GPI Designer',
-		featured: true,
-		category: '3D configurator · Client product',
-		imageUrl: GPI,
-		webLink: 'https://designer.groundplug.dk/',
-		githubLink: null,
-		outcome:
-			'Sales reps design a deck in 3D and leave with quantities and drawings ready for the quote.',
-		role: 'Delivery lead and full-stack developer',
-		metric: { value: 'Live', label: 'in production with Ground Plug’s sales team' },
-		description:
-			'A Three.js web app for designing decking on Ground Plug International’s foundation system. Real-time 3D design, quantity take-offs for quotations, material optimisation and drawing generation. I led delivery, owned client communication and requirements, and built across the React front end and ASP.NET Core back end.',
-		technologies: ['React', 'TypeScript', 'Three.js', 'ASP.NET Core', 'C#', 'MUI', 'Vite'],
-		videoUrl: null,
-	},
-	{
 		title: 'Track the Tube',
 		featured: true,
 		category: 'Live data map · Side project',
@@ -61,6 +45,22 @@ export const projects: Project[] = [
 		videoUrl: null,
 	},
 	{
+		title: 'GPI Designer',
+		featured: true,
+		category: '3D configurator · Client product',
+		imageUrl: GPI,
+		webLink: 'https://designer.groundplug.dk/',
+		githubLink: null,
+		outcome:
+			'Sales reps design a deck in 3D and leave with quantities and drawings ready for the quote.',
+		role: 'Delivery lead and full-stack developer',
+		metric: { value: 'Live', label: 'in production with Ground Plug’s sales team' },
+		description:
+			'A Three.js web app for designing decking on Ground Plug International’s foundation system. Real-time 3D design, quantity take-offs for quotations, material optimisation and drawing generation. I led delivery, owned client communication and requirements, and built across the React front end and ASP.NET Core back end.',
+		technologies: ['React', 'TypeScript', 'Three.js', 'ASP.NET Core', 'C#', 'MUI', 'Vite'],
+		videoUrl: null,
+	},
+	{
 		title: 'AirPave',
 		featured: true,
 		category: 'Airport asset management · Confidential',
@@ -71,12 +71,14 @@ export const projects: Project[] = [
 		githubLink: null,
 		outcome:
 			'Pavement inspections logged on site from a phone, then turned into maintenance plans for airport owners.',
-		role: 'Technical product lead and architect',
-		metric: { value: 'Europe & Asia', label: 'airports running it in operation' },
+		role: 'Technical product lead: product development and architecture',
+		metric: { value: 'In operation', label: 'at airports across Europe and Asia' },
+		highlightShort:
+			'Shares one component library with the rest of the portfolio, so fixes and features land once.',
 		highlight:
 			'Built on a shared library of reusable components that the portfolio’s other asset management products also run on. Fixes and features land once, so maintenance costs fall and quality rises everywhere.',
 		description:
-			'An asset management system for airport pavements, in use at airports across Europe and Asia. Inspectors record defects on site from mobile devices; the platform plans maintenance and generates recommendations for airport owners. I architected and built it, and validated it in live operational environments. Its components are shared with the other products in the asset management portfolio I lead technically. Details are confidential.',
+			'An asset management system for airport pavements, in use at airports across Europe and Asia. Inspectors record defects on site from mobile devices; the platform plans maintenance and generates recommendations for airport owners. I shaped the product, architected and built it, and validated it in live operational environments. Its components are shared with the other products in the asset management portfolio I lead technically. Details are confidential.',
 		technologies: [
 			'React',
 			'TypeScript',

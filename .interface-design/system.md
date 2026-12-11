@@ -11,9 +11,9 @@ All colours, shadows and spacing are CSS variables in `src/styles.css`, keyed on
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#f4f3fb` | `#070d1f` | page |
-| `--bg-elev` | `#ffffff` | `#0e1628` | cards, form, proof strip |
-| `--bg-tint` | `#ecebf8` | `#0b1225` | Credentials band, media wells |
+| `--bg` | `#f4f3fb` | `#0b0b17` | page |
+| `--bg-elev` | `#ffffff` | `#14141f` | cards, form, proof strip |
+| `--bg-tint` | `#ecebf8` | `#101019` | Credentials band, media wells |
 | `--ink` | `#0f1222` | `#f4f5ff` | headings, primary text |
 | `--ink-2` | `#464a62` | `#b4bbd0` | body text (7:1 or better) |
 | `--ink-3` | `#5c6079` | `#8f97b0` | meta, labels (4.5:1 or better) |
@@ -35,6 +35,8 @@ Shadows: `--shadow-1` (rest) and `--shadow-2` (hover). Both are layered: a tight
 - Desktop compositions open up at 960px (nav links, feature rows side by side, hero 3D to the right).
 
 ## Hero
+Liquid chrome is lavender `[0.7, 0.7, 0.9]` by day and graphite lavender `[0.13, 0.13, 0.2]` on ink by night.
+
 Three depth layers moved by the `--p` scroll variable: liquid chrome (slowest), the 3D bridge, then the text (fastest, fading). A veil gradient calms the chrome and guarantees contrast.
 
 The bridge (`src/components/structure`) is one geometry rendered two ways:
@@ -48,7 +50,7 @@ The role line keeps the scramble reveal. `DecryptedText` always exposes the real
 - Every flagship has `outcome`, `role` and one `metric` in `ProjectsData.tsx`. Set `featured: true` for between three and five projects.
 - Confidential work uses `visual` (runway, timeline, retaining-wall) instead of screenshots.
 - `liveEmbed` loads a demo inline on request (768px and up). `loopVideo` plays a short muted clip in place of the still.
-- `highlight` adds an "Under the hood" note for engineering worth calling out (used on AirPave for the shared component library).
+- `highlight` adds an "Under the hood" note (the detail view shows it in full; `highlightShort` is the card version) for engineering worth calling out (used on AirPave for the shared component library).
 
 ## Interaction
 - Cards tilt up to 4 degrees towards a fine pointer, lift 4px and catch a soft highlight (`TiltCard`). Nothing happens on touch devices or with reduced motion.
@@ -59,7 +61,7 @@ The role line keeps the scramble reveal. `DecryptedText` always exposes the real
 Floating glass pill. Background is 86% opaque on phones (and once scrolled on desktop) so content never shows through. Links: Work, Credentials, Off the clock (scroll), Writing, More (routes), plus the "Get in touch" primary button. Active state comes from a scrollspy on home and from the route elsewhere (`aria-current="page"`). Below 960px the links move into a disclosure menu.
 
 ## Theme toggle
-A day/night skyline in a 66 by 44 button: the sun and moon share an orbit that turns 180 degrees, stars fade in, the bridge and water change colour and the city's windows light up one by one. The page change itself is a circular reveal from the button (View Transitions API), with an instant switch when the API is missing or motion is reduced.
+Minimal: a hairline pill with one disc. By day a small sun on the left; switching slides it right, folds the rays away and bites it into a crescent as two stars appear. Monochrome (`--ink`), accent on hover. The page change is a circular reveal from the button (View Transitions API), instant when unsupported or with reduced motion.
 
 ## Pages
 - `.shell--narrow` (760px) for reading: Writing list and articles. `.shell--wide` (1400px) for the gallery.

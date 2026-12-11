@@ -40,11 +40,11 @@ describe('DarkModeToggle', () => {
 		expect(mockSetDarkMode).toHaveBeenCalledWith(false);
 	});
 
-	test('draws the day/night skyline with a sun and moon', () => {
+	test('draws a sun that becomes a moon', () => {
 		const { container } = render(<DarkModeToggle />);
 		const svg = container.querySelector('svg');
 		expect(svg?.getAttribute('aria-hidden')).toBe('true');
-		expect(container.querySelector('.daynight__orbit')).not.toBeNull();
-		expect(container.querySelectorAll('.daynight__windows rect').length).toBeGreaterThan(0);
+		expect(container.querySelector('.theme-switch__knob')).not.toBeNull();
+		expect(container.querySelectorAll('.theme-switch__rays line')).toHaveLength(8);
 	});
 });
