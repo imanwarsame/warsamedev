@@ -623,10 +623,10 @@ img {
 
 .hero__structure {
 	z-index: -1;
-	left: -12%;
-	right: -12%;
-	bottom: 3svh;
-	height: 44svh;
+	left: -6%;
+	right: -6%;
+	bottom: 16svh;
+	height: 36svh;
 	color: var(--accent);
 	transform: translate3d(0, calc(var(--p) * -6%), 0);
 	opacity: calc(0.9 - var(--p) * 0.6);
@@ -658,6 +658,71 @@ img {
 
 .structure__drawing {
 	opacity: 0.85;
+}
+
+/* Drafting annotations pinned to the model: small, spaced capitals, like a drawing's title block. */
+.structure__labels {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.structure__label {
+	position: absolute;
+	top: 0;
+	left: 0;
+	opacity: 0;
+	will-change: transform, opacity;
+}
+
+.structure__label > span {
+	display: block;
+	transform: translate(-50%, 10px);
+	white-space: nowrap;
+	text-align: center;
+}
+
+.structure__label--above > span {
+	transform: translate(-50%, calc(-100% - 8px));
+}
+
+.structure__label-title,
+.structure__svg-title {
+	font-family: var(--font-body);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: var(--ink-2);
+}
+
+.structure__label-sub,
+.structure__svg-sub {
+	margin-top: 0.2rem;
+	font-family: var(--font-body);
+	font-size: 0.625rem;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.08em;
+	color: var(--ink-3);
+	white-space: pre;
+}
+
+.structure__svg-title {
+	fill: var(--ink-2);
+	font-size: 13px;
+}
+
+.structure__svg-sub {
+	fill: var(--ink-3);
+	font-size: 11px;
+}
+
+/* On phones the model sits between the name and the actions: the annotations would crowd it. */
+@media (max-width: 767px) {
+	.structure__labels,
+	.structure__svg-labels {
+		display: none;
+	}
 }
 
 /* Name and roles sit high; the actions anchor near the bottom of the hero. */
@@ -756,8 +821,8 @@ img {
 	.hero__structure {
 		top: 6%;
 		bottom: 0;
-		left: 42%;
-		right: -8%;
+		left: 40%;
+		right: -1%;
 		height: auto;
 		transform: translate3d(0, calc(var(--p) * 14%), 0);
 	}

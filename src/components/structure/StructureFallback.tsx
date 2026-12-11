@@ -1,26 +1,30 @@
 import { memo, useMemo } from 'react';
-import { buildBridge, projectPoint } from './bridgeGeometry';
+import { buildCityscape, projectPoint } from './cityscapeGeometry';
 
 const WIDTH = 1000;
 const HEIGHT = 640;
 
 /**
- * Static drawing of the bridge, used when reduced motion is on, on low-power devices,
- * without WebGL and while the 3D scene loads. Same geometry as the scene, projected once.
+ * Static drawing of the two skylines, used when reduced motion is on, on low-power devices
+ * and without WebGL. Same geometry as the scene, projected once.
  */
 function StructureFallback({ className }: { className?: string }) {
-	const { lines, dots } = useMemo(() => {
-		const { segments, nodes } = buildBridge();
+	const { lines, dots, labels } = useMemo(() => {
+		const { segments, nodes, labels } = buildCityscape();
 		const lines = segments.map((s) => {
 			const a = projectPoint(s.a, undefined, WIDTH, HEIGHT);
 			const b = projectPoint(s.b, undefined, WIDTH, HEIGHT);
 			// Fade members further from the viewer, like the scene's depth fog.
 			const depth = (a.depth + b.depth) / 2;
-			const fog = Math.min(1, Math.max(0.3, 1 - (depth - 14) / 9));
+			const fog = Math.min(1, Math.max(0.5, 1 - (depth - 15) / 10));
 			return { a, b, opacity: s.weight * fog };
 		});
 		const dots = nodes.map((n) => projectPoint(n.p, undefined, WIDTH, HEIGHT));
-		return { lines, dots };
+		return {
+			lines,
+			dots,
+			labels: labels.map((l) => ({ ...l, at: projectPoint(l.p, undefined, WIDTH, HEIGHT) })),
+		};
 	}, []);
 
 	return (
@@ -31,7 +35,7 @@ function StructureFallback({ className }: { className?: string }) {
 			aria-hidden='true'
 			focusable='false'
 		>
-			<g stroke='currentColor' strokeWidth={1.1} strokeLinecap='round' fill='none'>
+			<g stroke='currentColor' strokeWidth={1} strokeLinecap='round' fill='none'>
 				{lines.map((l, i) => (
 					<line
 						key={i}
@@ -45,7 +49,19 @@ function StructureFallback({ className }: { className?: string }) {
 			</g>
 			<g fill='currentColor'>
 				{dots.map((d, i) => (
-					<circle key={i} cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={2.4} fillOpacity={0.8} />
+					<circle key={i} cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r={2.2} fillOpacity={0.8} />
+				))}
+			</g>
+			<g className='structure__svg-labels' fill='currentColor' textAnchor='middle'>
+				{labels.map((l) => (
+					<text key={l.title} x={l.at.x.toFixed(1)} y={(l.at.y + (l.above ? -10 : 22)).toFixed(1)}>
+						<tspan className='structure__svg-title'>{l.title}</tspan>
+						{l.sub && (
+							<tspan className='structure__svg-sub' x={l.at.x.toFixed(1)} dy='16'>
+								{l.sub}
+							</tspan>
+						)}
+					</text>
 				))}
 			</g>
 		</svg>

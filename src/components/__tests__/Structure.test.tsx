@@ -1,24 +1,27 @@
 import { describe, expect, test, vi } from 'vitest';
 import { render } from '../../test-utils';
-import { buildBridge, projectPoint } from '../structure/bridgeGeometry';
+import { buildCityscape, projectPoint, RESTING_VIEW } from '../structure/cityscapeGeometry';
 
 vi.mock('../structure/StructureScene', () => ({
 	default: () => <div data-testid='structure-scene' />,
 }));
 
-describe('Bridge geometry', () => {
+describe('Cityscape geometry', () => {
 	test('builds a complete structure with reveal orders in range', () => {
-		const { segments, nodes } = buildBridge();
-		expect(segments.length).toBeGreaterThan(200);
+		const { segments, nodes, labels } = buildCityscape();
+		expect(segments.length).toBeGreaterThan(500);
 		expect(nodes.length).toBeGreaterThan(5);
 		for (const s of segments) {
-			expect(s.orderA).toBeGreaterThanOrEqual(-0.05);
-			expect(s.orderB).toBeLessThanOrEqual(1);
+			for (const o of [s.orderA, s.orderB]) {
+				expect(o).toBeGreaterThanOrEqual(0);
+				expect(o).toBeLessThanOrEqual(1);
+			}
 		}
+		expect(labels.map((l) => l.title)).toEqual(['London', 'København', '955 km']);
 	});
 
 	test('projects points into the drawing frame', () => {
-		const p = projectPoint([0, 0.55, 0]);
+		const p = projectPoint(RESTING_VIEW.target);
 		expect(p.x).toBeCloseTo(500, 0);
 		expect(p.y).toBeCloseTo(320, 0);
 	});
