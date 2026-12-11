@@ -30,7 +30,7 @@ describe('OffTheClock', () => {
 
 	test('shows every book on the shelf with its author', () => {
 		render(<OffTheClock />);
-		const shelf = screen.getByRole('list', { name: 'Books that stayed with me' });
+		const shelf = screen.getByRole('list', { name: 'A few of my favourite books' });
 		expect(within(shelf).getAllByRole('listitem')).toHaveLength(books.length);
 		expect(within(shelf).getByText(books[0].title)).toBeDefined();
 		expect(within(shelf).getAllByText(books[0].author).length).toBeGreaterThan(0);

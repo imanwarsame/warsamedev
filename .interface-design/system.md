@@ -17,7 +17,7 @@ All colours, shadows and spacing are CSS variables in `src/styles.css`, keyed on
 | `--ink` | `#0f1222` | `#f4f5ff` | headings, primary text |
 | `--ink-2` | `#464a62` | `#b4bbd0` | body text (7:1 or better) |
 | `--ink-3` | `#5c6079` | `#8f97b0` | meta, labels (4.5:1 or better) |
-| `--accent` | `#4f46e5` | `#a5b4fc` | metrics, links, active states |
+| `--accent` | `#4f46e5` | `#7dc4ff` | metrics, links, active states |
 
 Shadows: `--shadow-1` (rest) and `--shadow-2` (hover). Both are layered: a tight contact shadow plus a long, faint ambient one.
 

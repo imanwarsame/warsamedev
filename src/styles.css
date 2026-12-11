@@ -50,11 +50,11 @@
 	--ink: #f4f5ff;
 	--ink-2: #b4bbd0; /* 10:1 on --bg */
 	--ink-3: #8f97b0; /* 6.6:1 on --bg */
-	--line: rgba(165, 180, 252, 0.12);
-	--line-strong: rgba(165, 180, 252, 0.22);
-	--accent: #a5b4fc;
+	--line: rgba(125, 196, 255, 0.12);
+	--line-strong: rgba(125, 196, 255, 0.22);
+	--accent: #7dc4ff; /* pale electric blue, 10:1 on --bg */
 	--accent-ink: #0b1023;
-	--accent-soft: rgba(165, 180, 252, 0.1);
+	--accent-soft: rgba(125, 196, 255, 0.1);
 
 	--glass: rgba(10, 16, 36, 0.86);
 	--glass-desktop: rgba(10, 16, 36, 0.66);
@@ -63,7 +63,7 @@
 	--shadow-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 4px 8px rgba(0, 0, 0, 0.25),
 		0 24px 48px -12px rgba(0, 0, 0, 0.5);
 	--shadow-2: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.3),
-		0 40px 80px -16px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(165, 180, 252, 0.08);
+		0 40px 80px -16px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(125, 196, 255, 0.08);
 	--shadow-nav: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -2360,7 +2360,7 @@ img {
 }
 
 .lightbox__button:focus-visible {
-	outline: 2px solid #a5b4fc;
+	outline: 2px solid #7dc4ff;
 	outline-offset: 2px;
 }
 
