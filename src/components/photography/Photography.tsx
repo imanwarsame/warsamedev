@@ -86,9 +86,9 @@ export default function Photography() {
 			<div className='shell shell--wide'>
 				<header className='page__header'>
 					<p className='eyebrow'>Photography</p>
-					<h1 className='page__title'>Architecture and places, through my lens.</h1>
+					<h1 className='page__title'>Adventures with a lens.</h1>
 					<p className='section-intro'>
-						Buildings, structures and streets, from London to Tokyo.
+						Places, people and buildings, from London to Tokyo.
 					</p>
 				</header>
 

@@ -12,7 +12,7 @@ describe('OffTheClock', () => {
 		expect(
 			screen.getByRole('heading', {
 				level: 2,
-				name: 'Buildings through a lens, and the books that shaped me.',
+				name: 'Adventures with a lens, and the books that shaped me.',
 			}),
 		).toBeDefined();
 	});

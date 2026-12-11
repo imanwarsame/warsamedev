@@ -36,7 +36,7 @@ export const projects: Project[] = [
 		githubLink: 'https://github.com/imanwarsame/trackthetube',
 		liveEmbed: 'https://trackthetube.warsame.dev/',
 		outcome:
-			'Every London Underground train, live, gliding along the real track instead of jumping between stations.',
+			'A live map of every London Underground train, built from TfL’s open data.',
 		role: 'Solo: product, data model and engineering',
 		metric: { value: '11 lines', label: 'every Tube train, animated in real time' },
 		description:
@@ -99,11 +99,11 @@ export const projects: Project[] = [
 		linkLabel: 'BBC News feature',
 		githubLink: null,
 		outcome:
-			'Ran Category III design checks and coordinated teams across several companies on section SL8.',
-		role: 'Assistant project manager and design checker',
+			'Carried out Category III design checks and ran the commercial and project management on sub-lot SL8.',
+		role: 'Structural engineer and commercial & project manager',
 		metric: { value: '£3m+', label: 'of engineering work across ~40 assets' },
 		description:
-			'HS2 is the UK’s high-speed rail programme (£72bn to £98bn). As assistant project manager for SL8 I managed over £3m of engineering work across around 40 assets, with teams from several companies. I carried out Category III design checks, including the Carol Green rail underbridge (see video). I also prototyped a web platform that brought scattered project data into a single source of truth.',
+			'HS2 is the UK’s high-speed rail programme (£72bn to £98bn). As structural engineer and commercial & project manager on sub-lot SL8, I managed over £3m of engineering work across around 40 assets, with teams from several companies. I carried out Category III design checks, including the Carol Green rail underbridge (see video). I also prototyped a web platform that brought scattered project data into a single source of truth.',
 		technologies: ['React', 'JavaScript', 'ASP.NET', 'C#', 'MongoDB', 'Azure'],
 		videoUrl:
 			'https://www.youtube.com/watch?v=Sl84gfVv5FA&list=PLQHXGU97P0FJ4cdR_sB669tRAv0f5em8_&index=1',
