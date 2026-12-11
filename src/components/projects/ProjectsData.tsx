@@ -52,11 +52,11 @@ export const projects: Project[] = [
 		webLink: 'https://designer.groundplug.dk/',
 		githubLink: null,
 		outcome:
-			'Sales reps design a deck in 3D and leave with quantities and drawings ready for the quote.',
+			'Customers design their deck in 3D and see the quantities, cost and time saved with GroundPlug screw foundations.',
 		role: 'Delivery lead and full-stack developer',
-		metric: { value: 'Live', label: 'in production with Ground Plug’s sales team' },
+		metric: { value: 'Live', label: 'with Ground Plug’s customers, helping drive sales' },
 		description:
-			'A Three.js web app for designing decking on Ground Plug International’s foundation system. Real-time 3D design, quantity take-offs for quotations, material optimisation and drawing generation. I led delivery and owned client communication and requirements. I also built across the React front end and ASP.NET Core back end.',
+			'A customer-facing Three.js web app that helps Ground Plug International sell its screw foundation system. Customers design their deck in 3D and see the quantities, the cost and the time saved by using GroundPlug screws for the foundation. When a customer sends in a design, the tool produces the drawings and bill of quantities the sales team needs to quote. I led delivery and owned client communication and requirements. I also built across the React front end and ASP.NET Core back end.',
 		technologies: ['React', 'TypeScript', 'Three.js', 'ASP.NET Core', 'C#', 'MUI', 'Vite'],
 		videoUrl: null,
 	},
