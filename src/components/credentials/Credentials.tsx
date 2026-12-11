@@ -1,19 +1,11 @@
 import { IconArrowUpRight, IconCertificate, IconAward, IconMicrophone } from '@tabler/icons-react';
-import CountUp from '../countUp/CountUp';
 import Reveal from '../ui/Reveal';
 import SectionHeader from '../ui/SectionHeader';
 import { speaking } from '../projects/ProjectsData';
 
-const stats = [
-	{ prefix: '', value: 7, suffix: '+', label: 'years delivering engineering and software' },
-	{ prefix: '', value: 5, suffix: '', label: 'products in the asset management portfolio I lead technically' },
-	{ prefix: '', value: 2, suffix: '', label: 'continents with airports running AirPave, which I shaped and architected' },
-	{ prefix: '£', value: 3, suffix: 'm+', label: 'of HS2 engineering work managed' },
-];
-
 /**
  * Positioning, then proof. Replaces the old About and Technologies sections:
- * the role cards and skill chips are folded into one short statement, and the
+ * the role cards and skill chips fold into one short statement and the
  * scrolling tech marquee becomes a single quiet line.
  */
 export default function Credentials() {
@@ -34,7 +26,7 @@ export default function Credentials() {
 				<Reveal className='positioning'>
 					<p>Seven years at Ramboll, from graduate engineer to Technical Product Lead.</p>
 					<p>
-						I lead the technical development of an asset management product portfolio, and still
+						I lead the technical development of an asset management product portfolio and still
 						write production code.
 					</p>
 					<p>I test what we build on site, with the people who will use it.</p>
@@ -87,27 +79,6 @@ export default function Credentials() {
 					</ul>
 				</Reveal>
 
-				<Reveal className='stats' delay={120}>
-					<dl className='stats__grid'>
-						{stats.map((s, i) => (
-							<div className='stat' key={s.label}>
-								<dt className='stat__label'>{s.label}</dt>
-								<dd className='stat__value'>
-									<span className='visually-hidden'>
-										{s.prefix}
-										{s.value}
-										{s.suffix}
-									</span>
-									<span aria-hidden='true'>
-										{s.prefix}
-										<CountUp to={s.value} duration={2} delay={i * 0.15} />
-										{s.suffix}
-									</span>
-								</dd>
-							</div>
-						))}
-					</dl>
-				</Reveal>
 			</div>
 		</section>
 	);

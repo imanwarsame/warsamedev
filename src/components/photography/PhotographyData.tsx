@@ -2,7 +2,7 @@
  * Photography data.
  *
  * To add a photo: drop a JPG named P<number>.jpg into src/assets/Photos, run
- * `python3 scripts/make-photo-thumbs.py`, and paste its printed line into `entries` below.
+ * `python3 scripts/make-photo-thumbs.py` and paste its printed line into `entries` below.
  * Originals open in the lightbox; the 1000px WebP thumbnails are used in grids.
  */
 
@@ -104,7 +104,7 @@ export const photos: Photo[] = entries.map((e, i) => {
 });
 
 /** Architecture-led selection shown on the home page, in display order. */
-const featuredFiles = ['P6', 'P36', 'P33', 'P56', 'P3'];
+const featuredFiles = ['P1', 'P6', 'P10', 'P35', 'P58'];
 export const featuredPhotos: Photo[] = featuredFiles
 	.map((file) => photos[entries.findIndex((e) => e.file === file)])
 	.filter(Boolean);

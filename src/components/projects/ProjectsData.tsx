@@ -56,18 +56,19 @@ export const projects: Project[] = [
 		role: 'Delivery lead and full-stack developer',
 		metric: { value: 'Live', label: 'in production with Ground Plug’s sales team' },
 		description:
-			'A Three.js web app for designing decking on Ground Plug International’s foundation system. Real-time 3D design, quantity take-offs for quotations, material optimisation and drawing generation. I led delivery, owned client communication and requirements, and built across the React front end and ASP.NET Core back end.',
+			'A Three.js web app for designing decking on Ground Plug International’s foundation system. Real-time 3D design, quantity take-offs for quotations, material optimisation and drawing generation. I led delivery and owned client communication and requirements. I also built across the React front end and ASP.NET Core back end.',
 		technologies: ['React', 'TypeScript', 'Three.js', 'ASP.NET Core', 'C#', 'MUI', 'Vite'],
 		videoUrl: null,
 	},
 	{
 		title: 'AirPave',
 		featured: true,
-		category: 'Airport asset management · Confidential',
+		category: 'Airport asset management',
 		imageUrl: null,
 		visual: 'runway',
 		confidential: true,
-		webLink: null,
+		webLink: 'https://www.ramboll.com/airpave',
+		linkLabel: 'Product page',
 		githubLink: null,
 		outcome:
 			'Pavement inspections logged on site from a phone, then turned into maintenance plans for airport owners.',
@@ -78,7 +79,7 @@ export const projects: Project[] = [
 		highlight:
 			'Built on a shared library of reusable components that the portfolio’s other asset management products also run on. Fixes and features land once, so maintenance costs fall and quality rises everywhere.',
 		description:
-			'An asset management system for airport pavements, in use at airports across Europe and Asia. Inspectors record defects on site from mobile devices; the platform plans maintenance and generates recommendations for airport owners. I shaped the product, architected and built it, and validated it in live operational environments. Its components are shared with the other products in the asset management portfolio I lead technically. Details are confidential.',
+			'An asset management system for airport pavements, in use at airports across Europe and Asia. Inspectors record defects on site from mobile devices; the platform plans maintenance and generates recommendations for airport owners. I shaped the product and architected and built it, then validated it in live operational environments. Its components are shared with the other products in the asset management portfolio I lead technically. Client details are confidential.',
 		technologies: [
 			'React',
 			'TypeScript',
@@ -106,7 +107,7 @@ export const projects: Project[] = [
 		role: 'Assistant project manager and design checker',
 		metric: { value: '£3m+', label: 'of engineering work across ~40 assets' },
 		description:
-			'HS2 is the UK’s high-speed rail programme (£72bn to £98bn). As assistant project manager for SL8 I managed over £3m of engineering work across around 40 assets, with teams from several companies. I carried out Category III design checks, including the Carol Green rail underbridge (see video), and prototyped a web platform that brought scattered project data into a single source of truth.',
+			'HS2 is the UK’s high-speed rail programme (£72bn to £98bn). As assistant project manager for SL8 I managed over £3m of engineering work across around 40 assets, with teams from several companies. I carried out Category III design checks, including the Carol Green rail underbridge (see video). I also prototyped a web platform that brought scattered project data into a single source of truth.',
 		technologies: ['React', 'JavaScript', 'ASP.NET', 'C#', 'MongoDB', 'Azure'],
 		videoUrl:
 			'https://www.youtube.com/watch?v=Sl84gfVv5FA&list=PLQHXGU97P0FJ4cdR_sB669tRAv0f5em8_&index=1',
@@ -158,7 +159,7 @@ export const projects: Project[] = [
 		webLink: null,
 		githubLink: null,
 		description:
-			'A web tool for cost-benefit analysis built around liveability and place indicators. I led the team and owned client requirements. Features include project controls with Entra ID, a timeline that snapshots every change, and sensitivity and tipping-point analyses. Details are confidential.',
+			'A web tool for cost-benefit analysis built around liveability and place indicators. I led the team and owned client requirements. Features include project controls with Entra ID, a timeline that snapshots every change and sensitivity and tipping-point analyses. Details are confidential.',
 		technologies: [
 			'React',
 			'TypeScript',

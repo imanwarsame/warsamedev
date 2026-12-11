@@ -6,7 +6,7 @@ const HEIGHT = 640;
 
 /**
  * Static drawing of the bridge, used when reduced motion is on, on low-power devices,
- * without WebGL, and while the 3D scene loads. Same geometry as the scene, projected once.
+ * without WebGL and while the 3D scene loads. Same geometry as the scene, projected once.
  */
 function StructureFallback({ className }: { className?: string }) {
 	const { lines, dots } = useMemo(() => {

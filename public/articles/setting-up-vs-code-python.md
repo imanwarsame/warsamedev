@@ -7,7 +7,7 @@ Python is a powerful programming language widely used for everything from web de
 If you haven't already, the first step is to install Visual Studio Code.
 
 1. Visit the [official VS Code website](https://code.visualstudio.com/).
-2. Download the version compatible with your operating system (Windows, macOS, or Linux).
+2. Download the version compatible with your operating system (Windows, macOS or Linux).
 3. Follow the installation instructions provided for your OS.
 
 ## 2. Installing Python
@@ -105,7 +105,7 @@ Let's create a simple Python script to test your setup with `pandas`.
    python app.py
    ```
 
-   Or you can use the play button in the top right of your screen. If everything is set up correctly, you should see the DataFrame printed in the terminal, showing the names, ages, and occupations.
+   Or you can use the play button in the top right of your screen. If everything is set up correctly, you should see the DataFrame printed in the terminal, showing the names, ages and occupations.
 
 ## 7. Managing Packages and Dependencies
 
