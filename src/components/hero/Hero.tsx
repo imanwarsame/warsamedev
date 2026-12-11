@@ -32,7 +32,7 @@ export default function Hero() {
 		() => (dark ? [0.13, 0.13, 0.2] : [0.7, 0.7, 0.9]),
 		[dark],
 	);
-	const lineColour: [number, number, number] = dark ? [0.82, 0.84, 1] : [0.24, 0.2, 0.72];
+	const lineColour: [number, number, number] = dark ? [0.74, 0.88, 1] : [0.24, 0.2, 0.72];
 
 	useEffect(() => {
 		const el = heroRef.current;
