@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useMantineColorScheme } from '@mantine/core';
 import { IconArrowDown, IconDownload } from '@tabler/icons-react';
 import DecryptedText from '../decryptedText/DecryptedText';
-import Structure from '../structure/Structure';
+import Journey from '../journey/Journey';
 import { scrollToSection } from '../../lib/scroll';
 
 const roles = [
@@ -12,9 +12,9 @@ const roles = [
 ];
 
 /**
- * Two depth layers: the 3D North Sea relief behind, the text in front.
- * Scroll progress is written to the `--p` CSS variable and passed to the scene, which
- * lifts its camera as you scroll; styles.css moves and fades the text.
+ * The hero is a 3D scene: a pen draws the route from West London to Southampton to
+ * Copenhagen while the camera travels with it. The text sits in front. Scroll progress is
+ * written to the `--p` CSS variable and passed to the scene, which pulls back as you scroll.
  */
 export default function Hero() {
 	const { colorScheme } = useMantineColorScheme();
@@ -45,8 +45,8 @@ export default function Hero() {
 
 	return (
 		<section ref={heroRef} className='hero' id='top' aria-labelledby='hero-title'>
-			<div className='hero__layer hero__structure' aria-hidden='true'>
-				<Structure dark={dark} getProgress={() => progress.current} />
+			<div className='hero__layer hero__scene' aria-hidden='true'>
+				<Journey dark={dark} getProgress={() => progress.current} />
 			</div>
 			<div className='hero__layer hero__veil' aria-hidden='true' />
 

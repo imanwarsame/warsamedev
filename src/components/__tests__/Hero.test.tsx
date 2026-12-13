@@ -7,8 +7,8 @@ vi.mock('../decryptedText/DecryptedText', () => ({
 	default: ({ text }: { text: string }) => <span data-testid='decrypted-text-mock'>{text}</span>,
 }));
 
-vi.mock('../structure/Structure', () => ({
-	default: () => <div data-testid='structure-mock' />,
+vi.mock('../journey/Journey', () => ({
+	default: () => <div data-testid='journey-mock' />,
 }));
 
 describe('Hero', () => {
@@ -42,8 +42,8 @@ describe('Hero', () => {
 		);
 	});
 
-	test('renders the city model layer', () => {
+	test('renders the journey scene layer', () => {
 		render(<Hero />);
-		expect(screen.getByTestId('structure-mock')).toBeDefined();
+		expect(screen.getByTestId('journey-mock')).toBeDefined();
 	});
 });
