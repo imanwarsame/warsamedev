@@ -203,6 +203,8 @@ export default function JourneyScene({
 			let first = true;
 			let lastNow = -1;
 			let clock = 0;
+			// Real time, for the creatures: unlike the story's clock it never hurries.
+			let life = 0;
 			let raf = 0;
 			let ready = false;
 			const projected = new THREE.Vector3();
@@ -215,6 +217,7 @@ export default function JourneyScene({
 				lastNow = now;
 				const wantScroll = progressRef.current?.() ?? 0;
 				clock += dt * (1 + wantScroll * 10);
+				life += dt;
 				const t = animate ? clock : 1e4;
 
 				// Where is the pen?
@@ -291,7 +294,7 @@ export default function JourneyScene({
 					i === 0 ? smooth(clamp01((t - 0.5) / 0.6)) : smooth(clamp01((p - s.reach) / 0.012 + 1)),
 				);
 				journey.stops.forEach((s, i) => s.show(reached[i], animate ? t + i : 0.4));
-				creatures.update(animate ? t : 2);
+				creatures.update(animate ? life : 2);
 				for (const c of journey.clouds) {
 					const d = toCam.copy(c.position).sub(camera.position).length();
 					const m = c.material as THREE.SpriteMaterial;
