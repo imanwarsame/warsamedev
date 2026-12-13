@@ -3,6 +3,13 @@ import * as THREE from 'three';
 import mapUrl from '../../assets/journey-map.webp';
 import { STOPS } from './geo';
 import { buildMap, DAY_MAP, NIGHT_MAP, type ChartMap } from './map';
+import {
+	buildCreatures,
+	DAY_CREATURES,
+	NIGHT_CREATURES,
+	SERPENT_AT,
+	type Creatures,
+} from './creatures';
 import { buildJourney, DAY_JOURNEY, NIGHT_JOURNEY, type Journey } from './route';
 import { hasFinePointer } from '../../lib/capabilities';
 
@@ -73,6 +80,7 @@ export default function JourneyScene({
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, fine ? 2 : 1.75));
 		renderer.setClearColor(0x000000, 0);
 		renderer.outputColorSpace = THREE.SRGBColorSpace;
+		renderer.localClippingEnabled = true;
 		container.appendChild(renderer.domElement);
 
 		const labelLayer = document.createElement('div');
@@ -83,14 +91,14 @@ export default function JourneyScene({
 		buildMap(mapUrl, detail)
 			.then((map) => {
 				if (disposed) return map.dispose();
-				stop = run(map, buildJourney());
+				stop = run(map, buildJourney(), buildCreatures());
 			})
 			.catch(() => onError?.());
 
-		const run = (map: ChartMap, journey: Journey) => {
+		const run = (map: ChartMap, journey: Journey, creatures: Creatures) => {
 			const scene = new THREE.Scene();
 			scene.fog = new THREE.Fog(0xffffff, 4, 12);
-			scene.add(map.mesh, journey.group);
+			scene.add(map.mesh, journey.group, creatures.group);
 			const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 200);
 
 			const labels = STOPS.map((s, i) => {
@@ -113,9 +121,17 @@ export default function JourneyScene({
 				return el;
 			});
 
+			// The old chartmakers' warning, set in the sea beside the serpent.
+			const legend = document.createElement('div');
+			legend.className = 'journey__legend';
+			legend.textContent = 'Hic sunt dracones';
+			labelLayer.appendChild(legend);
+			const legendAt = SERPENT_AT.clone().add(new THREE.Vector3(-0.3, 0, 0.7));
+
 			const applyTheme = (isDark: boolean) => {
 				map.setPalette(isDark ? NIGHT_MAP : DAY_MAP);
 				journey.setPalette(isDark ? NIGHT_JOURNEY : DAY_JOURNEY, isDark);
+				creatures.setPalette(isDark ? NIGHT_CREATURES : DAY_CREATURES);
 				const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 				(scene.fog as THREE.Fog).color.set(bg || (isDark ? '#070d1f' : '#f4f3fb'));
 				invalidate();
@@ -242,8 +258,8 @@ export default function JourneyScene({
 
 				pointer.x = lerp(pointer.x, pointer.tx, 0.05);
 				pointer.y = lerp(pointer.y, pointer.ty, 0.05);
-				const drift = animate ? Math.sin(t * 0.1) * 0.04 : 0;
-				wAz += pointer.x * 0.06 + drift;
+				// The camera only turns with the pointer; it never drifts on its own.
+				wAz += pointer.x * 0.06;
 				wEl -= pointer.y * 0.03;
 
 				// Frame-rate independent easing, so slow devices keep the pen in view.
@@ -275,6 +291,7 @@ export default function JourneyScene({
 					i === 0 ? smooth(clamp01((t - 0.5) / 0.6)) : smooth(clamp01((p - s.reach) / 0.012 + 1)),
 				);
 				journey.stops.forEach((s, i) => s.show(reached[i], animate ? t + i : 0.4));
+				creatures.update(animate ? t : 2);
 				for (const c of journey.clouds) {
 					const d = toCam.copy(c.position).sub(camera.position).length();
 					const m = c.material as THREE.SpriteMaterial;
@@ -297,6 +314,16 @@ export default function JourneyScene({
 					labels[i].classList.toggle('is-left', x > size.width - 190);
 					labels[i].style.opacity = (projected.z < 1 ? reached[i] * haze : 0).toFixed(3);
 				});
+
+				projected.copy(legendAt).project(camera);
+				{
+					const x = (projected.x * 0.5 + 0.5) * size.width;
+					const y = (0.5 - projected.y * 0.5) * size.height;
+					const d = toCam.copy(legendAt).sub(camera.position).length();
+					const haze = 1 - smooth(clamp01((d - near) / (far - near)));
+					legend.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+					legend.style.opacity = (projected.z < 1 ? haze * 0.85 : 0).toFixed(3);
+				}
 
 				if (!ready) {
 					ready = true;
@@ -342,6 +369,7 @@ export default function JourneyScene({
 				document.removeEventListener('visibilitychange', onVisibility);
 				map.dispose();
 				journey.dispose();
+				creatures.dispose();
 			};
 		};
 

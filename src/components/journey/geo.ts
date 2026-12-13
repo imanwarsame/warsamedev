@@ -35,21 +35,21 @@ export const STOPS: Stop[] = [
 	// The route starts in West London, where Iman grew up.
 	{
 		name: 'London',
-		note: 'Where I grew up',
+		note: 'Born and raised',
 		coords: '51.51° N  0.30° W',
 		lon: -0.305,
 		lat: 51.511,
 	},
 	{
 		name: 'Southampton',
-		note: 'MEng, then Ramboll',
+		note: 'Where I became an engineer',
 		coords: '50.91° N  1.40° W',
 		lon: -1.404,
 		lat: 50.909,
 	},
 	{
 		name: 'København',
-		note: 'Where I work now',
+		note: 'Where I’m building now',
 		coords: '55.68° N  12.57° E',
 		lon: 12.568,
 		lat: 55.676,
