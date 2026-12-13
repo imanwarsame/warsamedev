@@ -1,10 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import StructureFallback from './StructureFallback';
 import { isLowPowerDevice, supportsWebGL, usePrefersReducedMotion } from '../../lib/capabilities';
 
-const StructureScene = lazy(() => import('./StructureScene'));
+const JourneyScene = lazy(() => import('./JourneyScene'));
 
-interface StructureProps {
+interface JourneyProps {
 	dark: boolean;
 	getProgress?: () => number;
 	className?: string;
@@ -16,13 +15,13 @@ type IdleWindow = Window & {
 };
 
 /**
- * Decides between the live 3D North Sea relief and a still image of it.
+ * Decides between the live journey and a still of its final frame.
  *
  * The scene is code-split and requested once the browser is idle. It runs wherever WebGL
- * does, except on low-power devices; with reduced motion it is drawn still, without the
- * build-up or drift. Low-power devices, and anyone whose GPU refuses, get the image.
+ * does, except on low-power devices; with reduced motion it shows the finished route
+ * without the camera's travel. Low-power devices and failed GPUs get the still.
  */
-export default function Structure({ dark, getProgress, className = '' }: StructureProps) {
+export default function Journey({ dark, getProgress, className = '' }: JourneyProps) {
 	const reduced = usePrefersReducedMotion();
 	const [capable] = useState(() => supportsWebGL() && !isLowPowerDevice());
 	const [load, setLoad] = useState(false);
@@ -33,25 +32,32 @@ export default function Structure({ dark, getProgress, className = '' }: Structu
 		if (!capable) return;
 		const w = window as IdleWindow;
 		if (w.requestIdleCallback) {
-			const id = w.requestIdleCallback(() => setLoad(true), { timeout: 800 });
+			const id = w.requestIdleCallback(() => setLoad(true), { timeout: 600 });
 			return () => w.cancelIdleCallback?.(id);
 		}
-		const id = window.setTimeout(() => setLoad(true), 200);
+		const id = window.setTimeout(() => setLoad(true), 150);
 		return () => window.clearTimeout(id);
 	}, [capable]);
 
 	const live = capable && !failed;
 
 	return (
-		<div className={`structure ${className}`} data-mode={live ? 'live' : 'static'}>
+		<div className={`journey ${className}`} data-mode={live ? 'live' : 'still'}>
 			{(!live || (reduced && !ready)) && (
-				<StructureFallback dark={dark} className='structure__still' />
+				<img
+					className='journey__still'
+					src={dark ? '/hero/journey-night.webp' : '/hero/journey-day.webp'}
+					alt=''
+					aria-hidden='true'
+					decoding='async'
+					draggable={false}
+				/>
 			)}
 			{live && load && (
 				<Suspense fallback={null}>
-					<StructureScene
+					<JourneyScene
 						key={reduced ? 'still' : 'moving'}
-						className={`structure__canvas ${ready ? 'is-ready' : ''}`}
+						className={`journey__canvas ${ready ? 'is-ready' : ''}`}
 						dark={dark}
 						animate={!reduced}
 						getProgress={getProgress}
