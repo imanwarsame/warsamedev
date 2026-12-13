@@ -24,13 +24,34 @@ export function toWorld(lon: number, lat: number, y = 0): THREE.Vector3 {
 
 export interface Stop {
 	name: string;
+	/** What happened here */
+	note: string;
 	coords: string;
 	lon: number;
 	lat: number;
 }
 
 export const STOPS: Stop[] = [
-	{ name: 'West London', coords: '51.51° N  0.30° W', lon: -0.305, lat: 51.511 },
-	{ name: 'Southampton', coords: '50.91° N  1.40° W', lon: -1.404, lat: 50.909 },
-	{ name: 'København', coords: '55.68° N  12.57° E', lon: 12.568, lat: 55.676 },
+	// The route starts in West London, where Iman grew up.
+	{
+		name: 'London',
+		note: 'Where I grew up',
+		coords: '51.51° N  0.30° W',
+		lon: -0.305,
+		lat: 51.511,
+	},
+	{
+		name: 'Southampton',
+		note: 'MEng, then Ramboll',
+		coords: '50.91° N  1.40° W',
+		lon: -1.404,
+		lat: 50.909,
+	},
+	{
+		name: 'København',
+		note: 'Where I work now',
+		coords: '55.68° N  12.57° E',
+		lon: 12.568,
+		lat: 55.676,
+	},
 ];

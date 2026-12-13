@@ -7,8 +7,8 @@ vi.mock('../journey/JourneyScene', () => ({
 }));
 
 describe('Journey geography', () => {
-	test('runs from West London to Southampton to Copenhagen', () => {
-		expect(STOPS.map((s) => s.name)).toEqual(['West London', 'Southampton', 'København']);
+	test('runs from London to Southampton to Copenhagen', () => {
+		expect(STOPS.map((s) => s.name)).toEqual(['London', 'Southampton', 'København']);
 	});
 
 	test('places every stop on the map, with north away from the viewer', () => {

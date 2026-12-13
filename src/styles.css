@@ -91,7 +91,9 @@ body {
 	margin: 0;
 	padding: 0;
 	width: 100%;
-	overflow-x: hidden;
+	/* clip, not hidden: hidden would make the body a scroll container and stop the hero's
+	   sticky stage from holding. */
+	overflow-x: clip;
 	background: var(--bg);
 	color: var(--ink);
 	font-family: var(--font-body);
@@ -565,19 +567,44 @@ img {
 
 /* ==========================================================================
    Hero
-   The 3D city model fills the hero; the text sits in front. --p is 0 at the
-   top and 1 once scrolled past.
+   The journey scene fills the hero; the text sits in front. The section is
+   taller than the screen and its stage is sticky, so the hero holds while you
+   scroll: --p runs from 0 at the top to 1 at the end of the hold.
    ========================================================================== */
 
 .hero {
 	--p: 0;
 	position: relative;
+	height: 165svh;
+	background: var(--bg);
+}
+
+.hero__stage {
+	position: sticky;
+	top: 0;
 	isolation: isolate;
 	display: grid;
 	align-content: start;
-	min-height: 100svh;
+	height: 100svh;
 	overflow: clip;
-	background: var(--bg);
+}
+
+@media (min-width: 960px) {
+	.hero {
+		height: 185svh;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero {
+		height: auto;
+	}
+
+	.hero__stage {
+		position: relative;
+		height: auto;
+		min-height: 100svh;
+	}
 }
 
 .hero__layer {
@@ -639,16 +666,17 @@ img {
 	will-change: transform, opacity;
 }
 
-.journey__label > * {
-	translate: 10px -100%;
+/* The label sits up and to the right of its pin; near the right edge, up and to the left. */
+.journey__label {
+	translate: 10px calc(-100% - 4px);
 }
 
 .journey__label.is-left {
-	translate: calc(-100% - 20px) 0;
+	translate: calc(-100% - 10px) calc(-100% - 4px);
 }
 
 .journey__label-num {
-	grid-row: span 2;
+	grid-row: span 3;
 	font-family: var(--font-display);
 	font-size: 0.75rem;
 	font-weight: 600;
@@ -665,8 +693,19 @@ img {
 	white-space: nowrap;
 }
 
+.journey__label-note {
+	grid-column: 2;
+	margin-top: 0.1rem;
+	font-family: var(--font-body);
+	font-size: 0.75rem;
+	font-weight: 500;
+	color: var(--ink-2);
+	white-space: nowrap;
+}
+
 .journey__label-coords {
 	grid-column: 2;
+	margin-top: 0.15rem;
 	font-family: var(--font-body);
 	font-size: 0.6875rem;
 	letter-spacing: 0.06em;
@@ -699,8 +738,8 @@ img {
 	box-sizing: border-box;
 	padding-top: calc(var(--nav-h) + 56px);
 	padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
-	transform: translate3d(0, calc(var(--p) * -40px), 0);
-	opacity: calc(1 - var(--p) * 1.4);
+	transform: translate3d(0, calc(var(--p) * -48px), 0);
+	opacity: calc(1 - var(--p) * 2.6);
 }
 
 .hero__eyebrow {
@@ -763,11 +802,10 @@ img {
 
 @media (min-width: 960px) {
 	.hero__veil {
-		background:
-			linear-gradient(
+		background: linear-gradient(
 				90deg,
-				color-mix(in srgb, var(--bg) 70%, transparent) 0%,
-				color-mix(in srgb, var(--bg) 30%, transparent) 38%,
+				color-mix(in srgb, var(--bg) calc(70% * (1 - var(--p))), transparent) 0%,
+				color-mix(in srgb, var(--bg) calc(30% * (1 - var(--p))), transparent) 38%,
 				transparent 52%
 			),
 			linear-gradient(180deg, transparent 82%, var(--bg) 100%);
@@ -794,7 +832,7 @@ img {
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		color: var(--ink-3);
-		opacity: calc(1 - var(--p) * 4);
+		opacity: calc(1 - var(--p) * 6);
 	}
 
 	.hero__cue-line {
