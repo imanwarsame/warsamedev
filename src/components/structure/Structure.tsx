@@ -16,7 +16,7 @@ type IdleWindow = Window & {
 };
 
 /**
- * Decides between the live 3D city model and a still image of it.
+ * Decides between the live 3D North Sea relief and a still image of it.
  *
  * The scene is code-split and requested once the browser is idle. It runs wherever WebGL
  * does, except on low-power devices; with reduced motion it is drawn still, without the

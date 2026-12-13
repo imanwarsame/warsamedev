@@ -12,7 +12,7 @@ const roles = [
 ];
 
 /**
- * Two depth layers: the 3D London–Copenhagen city model behind, the text in front.
+ * Two depth layers: the 3D North Sea relief behind, the text in front.
  * Scroll progress is written to the `--p` CSS variable and passed to the scene, which
  * lifts its camera as you scroll; styles.css moves and fades the text.
  */
