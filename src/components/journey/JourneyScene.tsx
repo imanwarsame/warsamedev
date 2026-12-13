@@ -252,10 +252,12 @@ export default function JourneyScene({
 				scroll = animate ? lerp(scroll, wantScroll, 1 - Math.exp(-dt * 6)) : wantScroll;
 				const pull = smooth(clamp01(scroll * 1.15));
 				want.lerp(overview, pull);
-				wDist = lerp(wDist, wide ? 46 : 54, pull);
-				// On tall screens, look along the route so it runs up the screen.
-				wAz = lerp(wAz, wide ? 0 : -1.0, pull);
-				wEl = lerp(wEl, 1.12, pull);
+				// North stays up. Wide screens use a fixed overview; on tall ones the camera backs off
+				// until the route (about 34 units east to west, plus room for labels) fits the width.
+				const fit = 20.5 / (Math.tan(((FOV / 2) * Math.PI) / 180) * camera.aspect) / 1.55;
+				wDist = lerp(wDist, wide ? 46 : fit, pull);
+				wAz = lerp(wAz, 0, pull);
+				wEl = lerp(wEl, wide ? 1.12 : 1.3, pull);
 				frame_(pull);
 				if (!wide) wDist *= 1.55;
 
@@ -315,6 +317,8 @@ export default function JourneyScene({
 					labels[i].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
 					// Near the right edge, hang the label on the pin's left instead.
 					labels[i].classList.toggle('is-left', x > size.width - 190);
+					// Pulled right back, just the names, so neighbouring stops don't collide.
+					labels[i].classList.toggle('is-compact', pull > 0.6);
 					labels[i].style.opacity = (projected.z < 1 ? reached[i] * haze : 0).toFixed(3);
 				});
 

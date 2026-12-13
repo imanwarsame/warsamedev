@@ -258,7 +258,10 @@ void main() {
 
 	// Land: gentle relief as a few faint contours, rising away from the coast.
 	float relief = fbm(vWorld.xz * 0.42) * smoothstep(0.0, 1.4, sd);
-	float contour = isoline(relief / 0.11 + 0.5, 0.8) * 0.4;
+	// Line work fades once its lines would crowd closer than a few pixels, instead of
+	// turning to noise far from the camera.
+	float cv = relief / 0.11 + 0.5;
+	float contour = isoline(cv, 0.8) * 0.4 * (1.0 - smoothstep(0.12, 0.3, fwidth(cv)));
 
 	// Towns. By day: fine diagonal hatching, as on an engraved sheet; where its lines get too
 	// close to read it becomes a tint.
@@ -272,7 +275,9 @@ void main() {
 	float lights = (cityLights(vWorld.xz * 20.0) + cityLights(vWorld.xz * 4.0) * 0.8) * town;
 
 	// Sea: water-lines following the coast, closer together near the shore and fading out.
-	float ripple = isoline(sqrt(off) / 0.09, 0.9) * exp(-off / 0.9) * step(0.015, off);
+	float rv = sqrt(off) / 0.09;
+	float ripple = isoline(rv, 0.9) * exp(-off / 0.9) * step(0.015, off);
+	ripple *= 1.0 - smoothstep(0.15, 0.35, fwidth(rv));
 	float coast = 1.0 - smoothstep(0.0, aa * 1.4, abs(sd));
 
 	// Graticule: a line every degree of latitude and longitude.

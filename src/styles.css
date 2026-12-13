@@ -703,6 +703,15 @@ img {
 	white-space: nowrap;
 }
 
+.journey__label.is-compact .journey__label-note,
+.journey__label.is-compact .journey__label-coords {
+	display: none;
+}
+
+.journey__label.is-compact .journey__label-num {
+	grid-row: auto;
+}
+
 /* Caption beside the sea serpent, lettered like an old chart. */
 .journey__legend {
 	position: absolute;
