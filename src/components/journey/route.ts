@@ -3,7 +3,7 @@ import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import riversData from './rivers.json';
-import { STOPS, toWorld } from './geo';
+import { BOUNDS, STOPS, toWorld } from './geo';
 
 /**
  * What is drawn over the chart: the rivers, the route as a pen line (overland from London
@@ -112,18 +112,36 @@ export function buildJourney(): Journey {
 		fog: true,
 	});
 	lineMaterials.push(riverMat, thamesMat);
-	for (const r of riversData as River[]) {
-		const pts: number[] = [];
-		for (const [lon, lat] of r.points) {
-			const p = toWorld(lon, lat, 0.002);
-			pts.push(p.x, p.y, p.z);
-		}
+	// Rivers stop inside the map's faded edge rather than running off it, so a river that
+	// leaves and re-enters the map becomes separate runs.
+	const padLon = (BOUNDS.lon1 - BOUNDS.lon0) * 0.03;
+	const padLat = (BOUNDS.lat1 - BOUNDS.lat0) * 0.03;
+	const inside = (lon: number, lat: number) =>
+		lon > BOUNDS.lon0 + padLon &&
+		lon < BOUNDS.lon1 - padLon &&
+		lat > BOUNDS.lat0 + padLat &&
+		lat < BOUNDS.lat1 - padLat;
+	const addRiver = (pts: number[], name: string) => {
+		if (pts.length < 6) return;
 		const g = new LineGeometry();
 		g.setPositions(pts);
-		const line = new Line2(g, r.name === 'Thames' ? thamesMat : riverMat);
+		const line = new Line2(g, name === 'Thames' ? thamesMat : riverMat);
 		line.renderOrder = 1;
 		group.add(line);
 		disposables.push(g);
+	};
+	for (const r of riversData as River[]) {
+		let pts: number[] = [];
+		for (const [lon, lat] of r.points) {
+			if (!inside(lon, lat)) {
+				addRiver(pts, r.name);
+				pts = [];
+				continue;
+			}
+			const p = toWorld(lon, lat, 0.002);
+			pts.push(p.x, p.y, p.z);
+		}
+		addRiver(pts, r.name);
 	}
 
 	// ── Route ───────────────────────────────────────────────────────────────────────────────
