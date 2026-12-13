@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import mapUrl from '../../assets/journey-map.webp';
 import { STOPS } from './geo';
 import { buildMap, DAY_MAP, NIGHT_MAP, type ChartMap } from './map';
-import { buildJourney, DAY_JOURNEY, NIGHT_JOURNEY, type Journey } from './journey';
+import { buildJourney, DAY_JOURNEY, NIGHT_JOURNEY, type Journey } from './route';
 import { hasFinePointer } from '../../lib/capabilities';
 
 export interface JourneySceneProps {
