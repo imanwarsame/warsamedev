@@ -15,10 +15,11 @@ const roles = [
  * The hero is a 3D scene: a pen draws the route from West London to Southampton to
  * Copenhagen while the camera travels with it. The text sits in front.
  *
- * The section is taller than the screen and its stage is sticky, so the hero holds still for
- * a while as you scroll: the text clears and the camera pulls back to show the whole route,
- * then the page moves on. Progress through that hold (0 to 1) is written to the `--p` CSS
- * variable and passed to the scene.
+ * On wide screens the section is taller than the screen and its stage is sticky, so the
+ * hero holds still for a while as you scroll: the text clears and the camera pulls back to
+ * show the whole route, then the page moves on. Progress through that hold (0 to 1) is
+ * written to the `--p` CSS variable and passed to the scene. On tall screens it simply
+ * scrolls away.
  */
 export default function Hero() {
 	const { colorScheme } = useMantineColorScheme();
@@ -32,7 +33,7 @@ export default function Hero() {
 		let raf = 0;
 		const update = () => {
 			raf = 0;
-			// Without the hold (reduced motion), progress runs until the hero has scrolled away.
+			// Without the hold (tall screens, reduced motion), progress runs until the hero has scrolled away.
 			const hold = el.offsetHeight - window.innerHeight;
 			const span = hold > 40 ? hold : el.offsetHeight || 1;
 			const p = Math.min(1, Math.max(0, (window.scrollY - el.offsetTop) / span));

@@ -575,35 +575,31 @@ img {
 .hero {
 	--p: 0;
 	position: relative;
-	height: 165svh;
 	background: var(--bg);
 }
 
 .hero__stage {
-	position: sticky;
-	top: 0;
+	position: relative;
 	isolation: isolate;
 	display: grid;
 	align-content: start;
-	height: 100svh;
+	min-height: 100svh;
 	overflow: clip;
 }
 
-@media (min-width: 960px) {
+/* On screens wider than they are tall, the hero holds while you scroll and the journey
+   pulls back to show the whole route. Tall screens have no room for that view, and
+   reduced motion asks for none of it, so there the hero simply scrolls away. */
+@media (min-aspect-ratio: 21/20) and (prefers-reduced-motion: no-preference) {
 	.hero {
 		height: 185svh;
 	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.hero {
-		height: auto;
-	}
 
 	.hero__stage {
-		position: relative;
-		height: auto;
-		min-height: 100svh;
+		position: sticky;
+		top: 0;
+		height: 100svh;
+		min-height: 0;
 	}
 }
 

@@ -250,14 +250,13 @@ export default function JourneyScene({
 
 				// Scrolling through the held hero pulls back to show the whole route.
 				scroll = animate ? lerp(scroll, wantScroll, 1 - Math.exp(-dt * 6)) : wantScroll;
-				const pull = smooth(clamp01(scroll * 1.15));
+				// Only on wide screens: tall ones have no room for the whole route, so their hero
+				// doesn't hold (see .hero in styles.css) and the camera stays with the journey.
+				const pull = wide ? smooth(clamp01(scroll * 1.15)) : 0;
 				want.lerp(overview, pull);
-				// North stays up. Wide screens use a fixed overview; on tall ones the camera backs off
-				// until the route (about 34 units east to west, plus room for labels) fits the width.
-				const fit = 20.5 / (Math.tan(((FOV / 2) * Math.PI) / 180) * camera.aspect) / 1.55;
-				wDist = lerp(wDist, wide ? 46 : fit, pull);
+				wDist = lerp(wDist, 46, pull);
 				wAz = lerp(wAz, 0, pull);
-				wEl = lerp(wEl, wide ? 1.12 : 1.3, pull);
+				wEl = lerp(wEl, 1.12, pull);
 				frame_(pull);
 				if (!wide) wDist *= 1.55;
 
