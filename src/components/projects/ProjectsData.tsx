@@ -6,6 +6,7 @@ import Genoa from '../../assets/Projects/Genoa.webp';
 import EnergyPlannerVideo from '../../assets/Projects/EnergyPlanner.mp4';
 import HumanMaintenanceManual from '../../assets/Projects/HMM.webp';
 import TrackTheTube from '../../assets/Projects/TrackTheTube.webp';
+import TrackTheShip from '../../assets/Projects/TrackTheShip.webp';
 import type { Project } from './Projects';
 
 /**
@@ -23,7 +24,7 @@ import type { Project } from './Projects';
  *   To add the deck configurator clip: put it in src/assets/Projects, import it at the top
  *   (e.g. `import GPIClip from '../../assets/Projects/GPI.mp4';`) and set `loopVideo: GPIClip`.
  * - `liveEmbed`: optional URL that can be loaded in place, inline, on larger screens.
- * - `videoUrl`: longer video (local mp4 or YouTube) shown in the details dialog.
+ * - `videoUrl`: longer video (local mp4, YouTube or a Tella share link) shown in the details dialog.
  */
 
 export const projects: Project[] = [
@@ -127,6 +128,17 @@ export const projects: Project[] = [
 	},
 
 	// More: shown on /more
+	{
+		title: 'Track the Ship',
+		category: 'Live data map · Side project',
+		imageUrl: TrackTheShip,
+		webLink: 'https://tracktheship.warsame.dev/',
+		githubLink: 'https://github.com/imanwarsame/tracktheship',
+		description:
+			'A live map of every ship around Copenhagen and the Øresund, built from open AIS data and a companion to Track the Tube. The browser streams AIS reports straight from Open Waters, with no server or API key, and ships glide between reports by dead reckoning, easing into each new fix without jumping or reversing. Includes search, filters by ship type, ship cards with a follow mode, and dark and light maps.',
+		technologies: ['React', 'TypeScript', 'deck.gl', 'MapLibre', 'AIS', 'Server-Sent Events', 'Vite'],
+		videoUrl: 'https://www.tella.com/video/vid_cmxm2ig8l005c02q7831a4dbk/view',
+	},
 	{
 		title: 'Human Maintenance Manual',
 		category: 'AI health OS · Side project',
