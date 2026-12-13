@@ -577,18 +577,7 @@ img {
 	align-content: start;
 	min-height: 100svh;
 	overflow: clip;
-	/* A quiet studio backdrop: a soft pool of light where the model stands. */
-	background:
-		radial-gradient(ellipse 70% 60% at 72% 62%, #ffffff 0%, transparent 70%),
-		radial-gradient(ellipse 120% 80% at 50% 120%, #e6e3f1 0%, transparent 60%),
-		var(--bg);
-}
-
-[data-mantine-color-scheme='dark'] .hero {
-	background:
-		radial-gradient(ellipse 60% 55% at 72% 58%, #1a2a52 0%, transparent 70%),
-		radial-gradient(ellipse 90% 50% at 85% 75%, rgba(255, 140, 90, 0.1) 0%, transparent 60%),
-		var(--bg);
+	background: var(--bg);
 }
 
 .hero__layer {
@@ -628,6 +617,47 @@ img {
 .structure__still {
 	object-fit: cover;
 	object-position: 80% 60%;
+}
+
+/* Survey labels pinned to the markers: small spaced capitals and coordinates. */
+.structure__labels {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.structure__label {
+	position: absolute;
+	top: 0;
+	left: 0;
+	opacity: 0;
+	will-change: transform, opacity;
+}
+
+.structure__label > span {
+	display: block;
+	white-space: nowrap;
+	transform: translate(-50%, calc(-100% - 10px));
+	text-align: center;
+}
+
+.structure__label-title {
+	font-family: var(--font-body);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	color: var(--ink);
+}
+
+.structure__label > .structure__label-sub {
+	transform: translate(-50%, calc(-100% - 8px));
+	font-family: var(--font-body);
+	font-size: 0.625rem;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.08em;
+	color: var(--ink-3);
 }
 
 /* Keeps the text readable where it overlaps the model, and fades the hero into the page. */

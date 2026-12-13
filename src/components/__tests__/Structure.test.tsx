@@ -10,13 +10,13 @@ describe('Structure', () => {
 		const { default: Structure } = await import('../structure/Structure');
 		const { container, queryByTestId } = render(<Structure dark={false} />);
 		const img = container.querySelector('[data-mode="static"] img');
-		expect(img?.getAttribute('src')).toBe('/hero/city-day.webp');
+		expect(img?.getAttribute('src')).toBe('/hero/north-sea-day.webp');
 		expect(queryByTestId('structure-scene')).toBeNull();
 	});
 
 	test('switches the still image for dusk in dark mode', async () => {
 		const { default: Structure } = await import('../structure/Structure');
 		const { container } = render(<Structure dark />);
-		expect(container.querySelector('img')?.getAttribute('src')).toBe('/hero/city-dusk.webp');
+		expect(container.querySelector('img')?.getAttribute('src')).toBe('/hero/north-sea-night.webp');
 	});
 });
