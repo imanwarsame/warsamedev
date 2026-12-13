@@ -30,12 +30,12 @@ export const DAY_JOURNEY: JourneyPalette = {
 };
 
 export const NIGHT_JOURNEY: JourneyPalette = {
-	route: '#ffd08a',
-	river: '#3d7fd6',
+	route: '#e6f4ff',
+	river: '#2c66bd',
 	pin: '#f4f5ff',
 	cloud: '#a9c8ff',
-	cloudOpacity: 0.12,
-	glow: '#ffbf66',
+	cloudOpacity: 0.1,
+	glow: '#7dc4ff',
 };
 
 type River = { name: string; rank: number; points: [number, number][] };
