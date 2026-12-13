@@ -703,6 +703,22 @@ img {
 	white-space: nowrap;
 }
 
+/* Caption beside the sea serpent, lettered like an old chart. */
+.journey__legend {
+	position: absolute;
+	top: 0;
+	left: 0;
+	translate: -50% 0;
+	opacity: 0;
+	font-family: Georgia, 'Times New Roman', serif;
+	font-size: 0.8125rem;
+	font-style: italic;
+	letter-spacing: 0.08em;
+	color: var(--ink-3);
+	white-space: nowrap;
+	will-change: transform, opacity;
+}
+
 .journey__label-coords {
 	grid-column: 2;
 	margin-top: 0.15rem;
