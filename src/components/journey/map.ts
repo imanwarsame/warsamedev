@@ -5,8 +5,8 @@ import { BOUNDS, LAT_REF, MAP_D, MAP_W } from './geo';
  * The ground: a flat, illustrated chart with a faint graticule.
  *
  * By day it is engraved paper: faint contours, hatched towns, water-lines echoing the
- * coast and an inked coastline. By night it is a chart under glass: a glowing coast, a sea
- * that deepens offshore and towns picked out as warm city lights.
+ * coast and an inked coastline. By night it is drawn in blues: a glowing coast, a sea that
+ * deepens offshore and towns picked out as faint points of cold light.
  *
  * The coast is drawn from a signed distance field built here from the land mask, so it
  * stays crisp however close the camera comes.
@@ -38,14 +38,14 @@ export const DAY_MAP: MapPalette = {
 };
 
 export const NIGHT_MAP: MapPalette = {
-	land: '#0e1730',
-	sea: '#060b1b',
+	land: '#0d1834',
+	sea: '#040916',
 	ink: '#7dc4ff',
-	water: '#2f6fb8',
-	town: '#1b2747',
-	contour: '#1a2747',
-	grid: '#3a5a9a',
-	lights: '#ffb45c',
+	water: '#2a63b4',
+	town: '#17295a',
+	contour: '#1a2c5c',
+	grid: '#2b4d8f',
+	lights: '#a8d8ff',
 	night: true,
 };
 
@@ -101,37 +101,9 @@ function soften(src: Float32Array, w: number, h: number) {
 	return out;
 }
 
-/** A wide, soft blur (three box passes, each separable) for the glow around towns. */
-function haloBlur(src: Float32Array, w: number, h: number, r: number) {
-	let a: Float32Array = src;
-	let b: Float32Array = new Float32Array(src.length);
-	for (let pass = 0; pass < 3; pass++) {
-		for (let y = 0; y < h; y++) {
-			let acc = 0;
-			const row = y * w;
-			for (let x = -r; x <= r; x++) acc += a[row + Math.min(w - 1, Math.max(0, x))];
-			for (let x = 0; x < w; x++) {
-				b[row + x] = acc / (2 * r + 1);
-				acc += a[row + Math.min(w - 1, x + r + 1)] - a[row + Math.max(0, x - r)];
-			}
-		}
-		[a, b] = [b, a];
-		for (let x = 0; x < w; x++) {
-			let acc = 0;
-			for (let y = -r; y <= r; y++) acc += a[Math.min(h - 1, Math.max(0, y)) * w + x];
-			for (let y = 0; y < h; y++) {
-				b[y * w + x] = acc / (2 * r + 1);
-				acc += a[Math.min(h - 1, y + r + 1) * w + x] - a[Math.max(0, y - r) * w + x];
-			}
-		}
-		[a, b] = [b, a];
-	}
-	return a;
-}
-
 /**
  * Load the land/urban image and turn it into a half-float texture:
- * R signed distance to the coast, G town, B a soft halo around towns.
+ * R signed distance to the coast, G town.
  */
 async function loadField(url: string, maxWidth: number) {
 	const img = new Image();
@@ -169,7 +141,6 @@ async function loadField(url: string, maxWidth: number) {
 	const smooth = soften(sd, w, h);
 	const town = new Float32Array(n);
 	for (let i = 0; i < n; i++) town[i] = px[i * 4 + 1] / 255;
-	const halo = haloBlur(town, w, h, Math.max(2, Math.round(w / 400)));
 
 	const data = new Uint16Array(n * 4);
 	for (let i = 0; i < n; i++) {
@@ -179,7 +150,7 @@ async function loadField(url: string, maxWidth: number) {
 		const o = ((h - 1 - y) * w + x) * 4;
 		data[o] = THREE.DataUtils.toHalfFloat(smooth[i] * cell);
 		data[o + 1] = THREE.DataUtils.toHalfFloat(town[i]);
-		data[o + 2] = THREE.DataUtils.toHalfFloat(Math.min(1, halo[i] * 2.2));
+		data[o + 2] = 0;
 		data[o + 3] = THREE.DataUtils.toHalfFloat(1);
 	}
 	const texture = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
@@ -279,7 +250,7 @@ float isoline(float v, float width) {
 }
 
 void main() {
-	vec3 field = texture2D(uField, vUv).rgb;
+	vec2 field = texture2D(uField, vUv).rg;
 	float sd = field.r;
 	float aa = max(fwidth(sd), 1e-4);
 	float land = smoothstep(-aa, aa, sd);
@@ -296,7 +267,7 @@ void main() {
 	float fine = smoothstep(0.25, 0.6, fwidth(hv));
 	float hatch = mix(isoline(hv, 0.8), 0.1, fine) * town;
 
-	// By night: scattered points of light over each town, inside a faint warm glow. Two sizes
+	// By night: scattered points of cold light over each town. Two sizes
 	// of grid, so the lights stay points both close up and from far away.
 	float lights = (cityLights(vWorld.xz * 20.0) + cityLights(vWorld.xz * 4.0) * 0.8) * town;
 
@@ -318,9 +289,10 @@ void main() {
 	col = mix(col, uWater, ripple * mix(0.5, 0.35, uNight) * (1.0 - land));
 	col = mix(col, uInk, coast * mix(0.85, 0.9, uNight));
 
-	// Night light: the coast glows a little into the sea, and the towns shine.
+	// Night light: the coast glows a little either side of the shore, and the towns glint.
 	col += uInk * exp(-off / 0.035) * (1.0 - land) * 0.22 * uNight;
-	col += uLights * (field.b * field.b * 0.06 + lights) * land * uNight;
+	col += uInk * exp(-max(sd, 0.0) / 0.05) * land * 0.07 * uNight;
+	col += uLights * lights * 0.55 * land * uNight;
 
 	// Only what is near the camera is drawn; the rest of the journey waits in the haze.
 	float dist = length(vWorld - uCamera);
