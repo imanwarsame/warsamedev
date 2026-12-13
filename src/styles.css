@@ -942,6 +942,16 @@ img {
 	object-fit: cover;
 }
 
+.media__preview {
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.4s var(--ease);
+}
+
+.media__preview.is-playing {
+	opacity: 1;
+}
+
 .media__hit {
 	display: block;
 	background: none;

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { render } from '../../test-utils';
 import Projects from '../projects/Projects';
 
@@ -46,7 +46,7 @@ vi.mock('../projects/ProjectsData', () => {
 			webLink: 'https://example.com/hs2',
 			linkLabel: 'BBC News feature',
 			metric: { value: '£3m+', label: 'of engineering work' },
-			videoUrl: null,
+			videoUrl: '/hs2.mp4',
 		},
 	];
 	return { featuredProjects, projects: featuredProjects, moreProjects: [] };
@@ -101,6 +101,43 @@ describe('Projects (Selected work)', () => {
 		render(<Projects />);
 		fireEvent.click(screen.getByRole('button', { name: 'Open details for GPI Designer' }));
 		expect(screen.getByText('Decking configurator.')).toBeDefined();
+	});
+
+	test('starts the video as soon as the details open', async () => {
+		const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+		render(<Projects />);
+		fireEvent.click(screen.getByRole('button', { name: 'HS2' }));
+		await waitFor(() => expect(play).toHaveBeenCalled());
+		play.mockRestore();
+	});
+
+	test('previews a video on hover with a mouse', async () => {
+		const matchMedia = vi
+			.spyOn(window, 'matchMedia')
+			.mockImplementation(
+				(query: string) =>
+					({
+						matches: query.includes('pointer: fine'),
+						addEventListener: () => {},
+						removeEventListener: () => {},
+					}) as unknown as MediaQueryList,
+			);
+		const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+		render(<Projects />);
+		const preview = document.querySelector<HTMLVideoElement>('.media__preview');
+		expect(preview).not.toBeNull();
+		expect(preview!.getAttribute('preload')).toBe('none');
+		fireEvent.pointerEnter(preview!.closest('.card')!);
+		await waitFor(() => expect(preview!.classList.contains('is-playing')).toBe(true));
+		fireEvent.pointerLeave(preview!.closest('.card')!);
+		await waitFor(() => expect(preview!.classList.contains('is-playing')).toBe(false));
+		play.mockRestore();
+		matchMedia.mockRestore();
+	});
+
+	test('shows no hover preview on touch screens', () => {
+		render(<Projects />);
+		expect(document.querySelector('.media__preview')).toBeNull();
 	});
 
 });
