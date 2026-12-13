@@ -6,7 +6,8 @@ import {
 	IconPlayerPlay,
 	IconArrowsMaximize,
 } from '@tabler/icons-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { hasFinePointer, prefersReducedMotion } from '../../lib/capabilities';
 import { Link } from 'react-router-dom';
 import { featuredProjects } from './ProjectsData';
 import AbstractVisual from './AbstractVisual';
@@ -65,13 +66,73 @@ const getYouTubeEmbedUrl = (url: string): string => {
 
 const isInternal = (href: string) => href.startsWith('/');
 
+/** `play()` as a promise that rejects when playback is refused, in every browser. */
+const play = (video: HTMLVideoElement) => Promise.resolve().then(() => video.play());
+
+/** A video the site hosts itself, which can play as a hover preview. */
+const localVideo = (project: Project) =>
+	project.videoUrl && !isYouTubeUrl(project.videoUrl) ? project.videoUrl : null;
+
+/**
+ * Plays the project's own video, muted, over its still while the pointer is on the card.
+ * Mouse and trackpad only, and not with reduced motion. Nothing downloads until the first hover.
+ */
+function HoverPreview({ src, title }: { src: string; title: string }) {
+	const ref = useRef<HTMLVideoElement>(null);
+	const [enabled] = useState(() => hasFinePointer() && !prefersReducedMotion());
+	const [playing, setPlaying] = useState(false);
+
+	useEffect(() => {
+		const video = ref.current;
+		const target = video?.closest<HTMLElement>('.card, .feature__media');
+		if (!enabled || !video || !target) return;
+
+		const onEnter = () => {
+			video.currentTime = 0;
+			play(video).then(
+				() => setPlaying(true),
+				() => setPlaying(false),
+			);
+		};
+		const onLeave = () => {
+			video.pause();
+			setPlaying(false);
+		};
+		target.addEventListener('pointerenter', onEnter);
+		target.addEventListener('pointerleave', onLeave);
+		return () => {
+			target.removeEventListener('pointerenter', onEnter);
+			target.removeEventListener('pointerleave', onLeave);
+		};
+	}, [enabled]);
+
+	if (!enabled) return null;
+	return (
+		<video
+			ref={ref}
+			className={`media__fill media__preview ${playing ? 'is-playing' : ''}`}
+			src={src}
+			muted
+			loop
+			playsInline
+			preload='none'
+			aria-hidden='true'
+			tabIndex={-1}
+			title={`${title} preview`}
+		/>
+	);
+}
+
 /** Still, loop or abstract illustration, in a fixed aspect ratio. */
 export function ProjectMedia({
 	project,
 	priority = false,
+	hoverPreview = false,
 }: {
 	project: Project;
 	priority?: boolean;
+	/** Play the project's own video while the card is hovered (desktop only) */
+	hoverPreview?: boolean;
 }) {
 	if (project.visual) {
 		return <AbstractVisual kind={project.visual} label={`Illustration for ${project.title}`} />;
@@ -92,16 +153,20 @@ export function ProjectMedia({
 		);
 	}
 	if (project.imageUrl) {
+		const preview = localVideo(project);
 		return (
-			<img
-				className='media__fill'
-				src={project.imageUrl}
-				alt={`${project.title} screenshot`}
-				loading={priority ? 'eager' : 'lazy'}
-				decoding='async'
-				width={1200}
-				height={750}
-			/>
+			<>
+				<img
+					className='media__fill'
+					src={project.imageUrl}
+					alt={`${project.title} screenshot`}
+					loading={priority ? 'eager' : 'lazy'}
+					decoding='async'
+					width={1200}
+					height={750}
+				/>
+				{preview && hoverPreview && <HoverPreview src={preview} title={project.title} />}
+			</>
 		);
 	}
 	return <div className='media__fill media__empty'>{project.title}</div>;
@@ -149,6 +214,29 @@ export function ProjectLinks({
 	);
 }
 
+/**
+ * Starts as soon as the dialog opens. Opening it was a click, so sound is usually allowed;
+ * if the browser still refuses, it plays muted and the viewer can turn the sound on.
+ */
+function AutoplayVideo({ src, poster }: { src: string; poster: string | null }) {
+	const ref = useRef<HTMLVideoElement>(null);
+
+	useEffect(() => {
+		const video = ref.current;
+		if (!video) return;
+		play(video).catch(() => {
+			video.muted = true;
+			play(video).catch(() => {});
+		});
+	}, [src]);
+
+	return (
+		<video ref={ref} controls playsInline preload='auto' poster={poster ?? undefined}>
+			<source src={src} type='video/mp4' />
+		</video>
+	);
+}
+
 interface ProjectDetailModalProps {
 	project: Project | null;
 	opened: boolean;
@@ -176,16 +264,14 @@ export function ProjectDetailModal({ project, opened, onClose }: ProjectDetailMo
 				{project.videoUrl ? (
 					isYouTubeUrl(project.videoUrl) ? (
 						<iframe
-							src={getYouTubeEmbedUrl(project.videoUrl)}
+							src={`${getYouTubeEmbedUrl(project.videoUrl)}?autoplay=1&playsinline=1`}
 							title={`${project.title} video`}
-							allow='accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+							allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
 							allowFullScreen
 							loading='lazy'
 						/>
 					) : (
-						<video controls preload='metadata' poster={project.imageUrl ?? undefined}>
-							<source src={project.videoUrl} type='video/mp4' />
-						</video>
+						<AutoplayVideo src={project.videoUrl} poster={project.imageUrl} />
 					)
 				) : (
 					<ProjectMedia project={project} priority />
@@ -279,7 +365,7 @@ function FeatureRow({
 							onClick={() => onOpen(project)}
 							aria-label={`Open details for ${project.title}`}
 						>
-							<ProjectMedia project={project} priority={index === 0} />
+							<ProjectMedia project={project} priority={index === 0} hoverPreview />
 						</button>
 						{project.liveEmbed && (
 							<button className='media__chip media__chip--live' onClick={() => setLive(true)}>
@@ -344,7 +430,7 @@ export function ProjectCard({
 		<Reveal className='card-wrap' delay={delay}>
 			<TiltCard as='article' className='card'>
 				<div className='card__media media'>
-					<ProjectMedia project={project} />
+					<ProjectMedia project={project} hoverPreview />
 				</div>
 				<div className='card__body'>
 					{project.category && <p className='kicker'>{project.category}</p>}
