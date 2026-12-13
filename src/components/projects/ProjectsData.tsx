@@ -24,7 +24,6 @@ import type { Project } from './Projects';
  * - `loopVideo`: optional short muted clip (mp4, a few seconds) that plays in place of the still.
  *   To add the deck configurator clip: put it in src/assets/Projects, import it at the top
  *   (e.g. `import GPIClip from '../../assets/Projects/GPI.mp4';`) and set `loopVideo: GPIClip`.
- * - `liveEmbed`: optional URL that can be loaded in place, inline, on larger screens.
  * - `videoUrl`: longer video (local mp4, YouTube or a Tella share link) shown in the details dialog.
  */
 
@@ -36,7 +35,6 @@ export const projects: Project[] = [
 		imageUrl: TrackTheTube,
 		webLink: 'https://trackthetube.warsame.dev/',
 		githubLink: 'https://github.com/imanwarsame/trackthetube',
-		liveEmbed: 'https://trackthetube.warsame.dev/',
 		outcome:
 			'A live map of every London Underground train, built from TfL’s open data.',
 		role: 'Solo: product, data model and engineering',

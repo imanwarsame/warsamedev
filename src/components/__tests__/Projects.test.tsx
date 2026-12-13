@@ -23,7 +23,6 @@ vi.mock('../projects/ProjectsData', () => {
 			title: 'Track the Tube',
 			featured: true,
 			imageUrl: '/tube.png',
-			liveEmbed: 'https://example.com/tube',
 			metric: { value: '11 lines', label: 'live' },
 			webLink: 'https://example.com/tube',
 			githubLink: 'https://github.com/test/tube',
@@ -74,13 +73,6 @@ describe('Projects (Selected work)', () => {
 		expect(screen.queryByAltText('AirPave screenshot')).toBeNull();
 	});
 
-
-	test('loads the live demo only on request', () => {
-		render(<Projects />);
-		expect(document.querySelector('iframe')).toBeNull();
-		fireEvent.click(screen.getByRole('button', { name: /Try it live/ }));
-		expect(screen.getByTitle('Track the Tube, live demo')).toBeDefined();
-	});
 
 	test('labels non-product links honestly', () => {
 		render(<Projects />);
