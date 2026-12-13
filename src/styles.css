@@ -757,28 +757,10 @@ img {
 	align-items: flex-start;
 	min-height: 100svh;
 	box-sizing: border-box;
-	padding-top: calc(var(--nav-h) + 56px);
+	padding-top: calc(var(--nav-h) + 28px);
 	padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
 	transform: translate3d(0, calc(var(--p) * -48px), 0);
 	opacity: calc(1 - var(--p) * 2.6);
-}
-
-.hero__eyebrow {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.6rem;
-	margin: 0 0 1.25rem;
-	font-size: 0.8125rem;
-	font-weight: 500;
-	color: var(--ink-2);
-}
-
-.hero__dot {
-	width: 7px;
-	height: 7px;
-	border-radius: 50%;
-	background: var(--accent);
-	box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
 .hero__title {
@@ -833,7 +815,7 @@ img {
 	}
 
 	.hero__content {
-		padding-top: calc(var(--nav-h) + clamp(3.5rem, 14vh, 9rem));
+		padding-top: calc(var(--nav-h) + clamp(2rem, 9vh, 6rem));
 		padding-bottom: 104px;
 	}
 

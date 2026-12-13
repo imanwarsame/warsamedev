@@ -62,11 +62,6 @@ export default function Hero() {
 				<div className='hero__layer hero__veil' aria-hidden='true' />
 
 				<div className='shell hero__content'>
-					<p className='hero__eyebrow'>
-						<span className='hero__dot' aria-hidden='true' />
-						CEng MICE · Copenhagen
-					</p>
-
 					<h1 className='hero__title' id='hero-title'>
 						Iman Warsame
 					</h1>
