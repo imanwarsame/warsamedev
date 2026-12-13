@@ -6,6 +6,7 @@ import Genoa from '../../assets/Projects/Genoa.webp';
 import EnergyPlannerVideo from '../../assets/Projects/EnergyPlanner.mp4';
 import HumanMaintenanceManual from '../../assets/Projects/HMM.webp';
 import TrackTheTube from '../../assets/Projects/TrackTheTube.webp';
+import TrackTheTubeVideo from '../../assets/Projects/TrackTheTube.mp4';
 import TrackTheShip from '../../assets/Projects/TrackTheShip.webp';
 import TrackTheShipVideo from '../../assets/Projects/TrackTheShip.mp4';
 import type { Project } from './Projects';
@@ -42,7 +43,7 @@ export const projects: Project[] = [
 		description:
 			'Turns TfL arrival predictions into train positions by matching each train to its route, then animating it between stations at the display frame rate. Includes live departure boards, line status and a follow-a-train mode.',
 		technologies: ['React', 'TypeScript', 'deck.gl', 'MapLibre', 'TfL API', 'Vite'],
-		videoUrl: null,
+		videoUrl: TrackTheTubeVideo,
 	},
 	{
 		title: 'GPI Designer',
