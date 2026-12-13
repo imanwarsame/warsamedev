@@ -13,8 +13,12 @@ const roles = [
 
 /**
  * The hero is a 3D scene: a pen draws the route from West London to Southampton to
- * Copenhagen while the camera travels with it. The text sits in front. Scroll progress is
- * written to the `--p` CSS variable and passed to the scene, which pulls back as you scroll.
+ * Copenhagen while the camera travels with it. The text sits in front.
+ *
+ * The section is taller than the screen and its stage is sticky, so the hero holds still for
+ * a while as you scroll: the text clears and the camera pulls back to show the whole route,
+ * then the page moves on. Progress through that hold (0 to 1) is written to the `--p` CSS
+ * variable and passed to the scene.
  */
 export default function Hero() {
 	const { colorScheme } = useMantineColorScheme();
@@ -28,7 +32,10 @@ export default function Hero() {
 		let raf = 0;
 		const update = () => {
 			raf = 0;
-			const p = Math.min(1, Math.max(0, window.scrollY / (el.offsetHeight || 1)));
+			// Without the hold (reduced motion), progress runs until the hero has scrolled away.
+			const hold = el.offsetHeight - window.innerHeight;
+			const span = hold > 40 ? hold : el.offsetHeight || 1;
+			const p = Math.min(1, Math.max(0, (window.scrollY - el.offsetTop) / span));
 			progress.current = p;
 			el.style.setProperty('--p', p.toFixed(4));
 		};
@@ -37,66 +44,70 @@ export default function Hero() {
 		};
 		update();
 		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll, { passive: true });
 		return () => {
 			cancelAnimationFrame(raf);
 			window.removeEventListener('scroll', onScroll);
+			window.removeEventListener('resize', onScroll);
 		};
 	}, []);
 
 	return (
 		<section ref={heroRef} className='hero' id='top' aria-labelledby='hero-title'>
-			<div className='hero__layer hero__scene' aria-hidden='true'>
-				<Journey dark={dark} getProgress={() => progress.current} />
-			</div>
-			<div className='hero__layer hero__veil' aria-hidden='true' />
-
-			<div className='shell hero__content'>
-				<p className='hero__eyebrow'>
-					<span className='hero__dot' aria-hidden='true' />
-					CEng MICE · Copenhagen
-				</p>
-
-				<h1 className='hero__title' id='hero-title'>
-					Iman Warsame
-				</h1>
-
-				<p className='hero__roles'>
-					{roles.map((r) => (
-						<span className='hero__role' key={r.text}>
-							<DecryptedText
-								text={r.text}
-								animateOn='view'
-								speed={r.speed}
-								maxIterations={12}
-								sequential={true}
-								revealDirection='start'
-								useOriginalCharsOnly={true}
-							/>
-						</span>
-					))}
-				</p>
-
-				<div className='hero__actions'>
-					<a
-						className='button button--primary'
-						href='#work'
-						onClick={(e) => {
-							if (scrollToSection('work')) e.preventDefault();
-						}}
-					>
-						See selected work
-						<IconArrowDown size={18} aria-hidden='true' />
-					</a>
-					<a className='button button--ghost' href='/CV_Iman_Warsame.pdf' download>
-						<IconDownload size={18} aria-hidden='true' />
-						Download CV
-					</a>
+			<div className='hero__stage'>
+				<div className='hero__layer hero__scene' aria-hidden='true'>
+					<Journey dark={dark} getProgress={() => progress.current} />
 				</div>
-			</div>
+				<div className='hero__layer hero__veil' aria-hidden='true' />
 
-			<div className='hero__cue' aria-hidden='true'>
-				<span className='hero__cue-line' />
-				Scroll
+				<div className='shell hero__content'>
+					<p className='hero__eyebrow'>
+						<span className='hero__dot' aria-hidden='true' />
+						CEng MICE · Copenhagen
+					</p>
+
+					<h1 className='hero__title' id='hero-title'>
+						Iman Warsame
+					</h1>
+
+					<p className='hero__roles'>
+						{roles.map((r) => (
+							<span className='hero__role' key={r.text}>
+								<DecryptedText
+									text={r.text}
+									animateOn='view'
+									speed={r.speed}
+									maxIterations={12}
+									sequential={true}
+									revealDirection='start'
+									useOriginalCharsOnly={true}
+								/>
+							</span>
+						))}
+					</p>
+
+					<div className='hero__actions'>
+						<a
+							className='button button--primary'
+							href='#work'
+							onClick={(e) => {
+								if (scrollToSection('work')) e.preventDefault();
+							}}
+						>
+							See selected work
+							<IconArrowDown size={18} aria-hidden='true' />
+						</a>
+						<a className='button button--ghost' href='/CV_Iman_Warsame.pdf' download>
+							<IconDownload size={18} aria-hidden='true' />
+							Download CV
+						</a>
+					</div>
+				</div>
+
+				<div className='hero__cue' aria-hidden='true'>
+					<span className='hero__cue-line' />
+					Scroll
+				</div>
 			</div>
 		</section>
 	);

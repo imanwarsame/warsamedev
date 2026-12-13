@@ -30,7 +30,8 @@ const LEG2 = [5.5, 11.5];
 /**
  * The hero: a pen draws the route from West London down to Southampton, then lifts over the
  * sea to Copenhagen, and the camera travels with it, so the journey unfolds rather than
- * being shown all at once. Scrolling pulls back to reveal the whole route.
+ * being shown all at once. The hero holds still while you scroll through it, and the camera
+ * pulls back to reveal the whole route; scrolling early also hurries the pen along.
  */
 export default function JourneyScene({
 	dark,
@@ -101,10 +102,13 @@ export default function JourneyScene({
 				const name = document.createElement('span');
 				name.className = 'journey__label-name';
 				name.textContent = s.name;
+				const note = document.createElement('span');
+				note.className = 'journey__label-note';
+				note.textContent = s.note;
 				const coords = document.createElement('span');
 				coords.className = 'journey__label-coords';
 				coords.textContent = s.coords;
-				el.append(num, name, coords);
+				el.append(num, name, note, coords);
 				labelLayer.appendChild(el);
 				return el;
 			});
@@ -127,12 +131,22 @@ export default function JourneyScene({
 				journey.setResolution(width, height);
 				camera.aspect = width / height;
 				wide = camera.aspect > 1.05;
-				// Wide screens: the journey plays to the right of the text. Tall: below it.
-				if (wide) camera.setViewOffset(width, height, -width * 0.17, 0, width, height);
-				else camera.setViewOffset(width, height, 0, -height * 0.14, width, height);
-				camera.updateProjectionMatrix();
+				framed = -1;
+				frame_(scroll);
 				invalidate();
 			};
+			// Wide screens: the journey plays to the right of the text, tall ones below it. As the
+			// text scrolls away (s towards 1) the composition moves back to the centre.
+			let framed = -1;
+			function frame_(s: number) {
+				if (Math.abs(s - framed) < 1e-4) return;
+				framed = s;
+				const { width, height } = size;
+				const k = 1 - s;
+				if (wide) camera.setViewOffset(width, height, -width * 0.17 * k, 0, width, height);
+				else camera.setViewOffset(width, height, 0, -height * 0.14 * k, width, height);
+				camera.updateProjectionMatrix();
+			}
 
 			const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 			const onPointerMove = (e: PointerEvent) => {
@@ -157,7 +171,11 @@ export default function JourneyScene({
 			const lf = journey.landFraction;
 			const [wl, , cph] = journey.stops.map((s) => s.at);
 			const rest = cph.clone().add(new THREE.Vector3(-0.4, 0, 0.25));
-			const overview = journey.path[Math.round(journey.path.length * 0.42)].clone().setY(0);
+			// The pulled-back view centres on the whole route, nudged north so Copenhagen clears the nav.
+			const overview = wl
+				.clone()
+				.lerp(cph, 0.5)
+				.add(new THREE.Vector3(0, 0, -1.2));
 
 			// Camera state, eased towards where the story wants it each frame.
 			const target = wl.clone();
@@ -167,16 +185,21 @@ export default function JourneyScene({
 			let dist = 5.2;
 			let scroll = 0;
 			let first = true;
-			let lastT = -1;
+			let lastNow = -1;
+			let clock = 0;
 			let raf = 0;
-			let start = -1;
 			let ready = false;
 			const projected = new THREE.Vector3();
 			const toCam = new THREE.Vector3();
 
 			const render = (now: number) => {
-				if (start < 0) start = now;
-				const t = animate ? (now - start) / 1000 : 1e4;
+				// The story's clock. Scrolling while the pen is still drawing hurries it along, so the
+				// pulled-back view shows the whole route.
+				const dt = Math.min(0.25, lastNow < 0 ? 0 : (now - lastNow) / 1000);
+				lastNow = now;
+				const wantScroll = progressRef.current?.() ?? 0;
+				clock += dt * (1 + wantScroll * 10);
+				const t = animate ? clock : 1e4;
 
 				// Where is the pen?
 				const p =
@@ -206,11 +229,15 @@ export default function JourneyScene({
 				}
 				if (p >= 0.999) want.copy(rest);
 
-				// Scrolling pulls back to show the whole route.
-				scroll = lerp(scroll, progressRef.current?.() ?? 0, 0.1);
-				want.lerp(overview, smooth(clamp01(scroll * 1.4)) * 0.85);
-				wDist *= 1 + scroll * 3.2;
-				wEl += scroll * 0.35;
+				// Scrolling through the held hero pulls back to show the whole route.
+				scroll = animate ? lerp(scroll, wantScroll, 1 - Math.exp(-dt * 6)) : wantScroll;
+				const pull = smooth(clamp01(scroll * 1.15));
+				want.lerp(overview, pull);
+				wDist = lerp(wDist, wide ? 46 : 54, pull);
+				// On tall screens, look along the route so it runs up the screen.
+				wAz = lerp(wAz, wide ? 0 : -1.0, pull);
+				wEl = lerp(wEl, 1.12, pull);
+				frame_(pull);
 				if (!wide) wDist *= 1.55;
 
 				pointer.x = lerp(pointer.x, pointer.tx, 0.05);
@@ -220,8 +247,6 @@ export default function JourneyScene({
 				wEl -= pointer.y * 0.03;
 
 				// Frame-rate independent easing, so slow devices keep the pen in view.
-				const dt = Math.min(0.1, lastT < 0 ? 0 : t - lastT);
-				lastT = t;
 				const k = first || !animate ? 1 : 1 - Math.exp(-dt * 3.2);
 				first = false;
 				target.lerp(want, k);
@@ -299,7 +324,10 @@ export default function JourneyScene({
 
 			if (import.meta.env.DEV) {
 				// Used to refresh the still images in public/hero for browsers without WebGL.
+				// It jumps to the end of the journey and snaps the camera there.
 				(window as unknown as { __captureHero?: () => string }).__captureHero = () => {
+					clock = Math.max(clock, 60);
+					first = true;
 					render(performance.now());
 					return renderer.domElement.toDataURL('image/webp', 0.9);
 				};

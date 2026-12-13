@@ -6,7 +6,7 @@ import riversData from './rivers.json';
 import { STOPS, toWorld } from './geo';
 
 /**
- * What is drawn over the chart: the rivers, the route as a pen line (overland from West London
+ * What is drawn over the chart: the rivers, the route as a pen line (overland from London
  * to Southampton, then an arc over the sea to Copenhagen), a survey pin at each stop, and a
  * few clouds to fly through on the crossing.
  */
@@ -30,12 +30,12 @@ export const DAY_JOURNEY: JourneyPalette = {
 };
 
 export const NIGHT_JOURNEY: JourneyPalette = {
-	route: '#ffc27a',
-	river: '#4f78c8',
-	pin: '#ecdcbc',
-	cloud: '#9fb4e6',
-	cloudOpacity: 0.16,
-	glow: '#ffcf8a',
+	route: '#ffd08a',
+	river: '#3d7fd6',
+	pin: '#f4f5ff',
+	cloud: '#a9c8ff',
+	cloudOpacity: 0.12,
+	glow: '#ffbf66',
 };
 
 type River = { name: string; rank: number; points: [number, number][] };

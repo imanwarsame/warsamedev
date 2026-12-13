@@ -1,9 +1,12 @@
 import * as THREE from 'three';
-import { MAP_D, MAP_W } from './geo';
+import { BOUNDS, LAT_REF, MAP_D, MAP_W } from './geo';
 
 /**
- * The ground: a flat, illustrated chart. Paper land with faint contours, hatched towns,
- * a sea with water-lines echoing the coast, and an inked coastline.
+ * The ground: a flat, illustrated chart with a faint graticule.
+ *
+ * By day it is engraved paper: faint contours, hatched towns, water-lines echoing the
+ * coast and an inked coastline. By night it is a chart under glass: a glowing coast, a sea
+ * that deepens offshore and towns picked out as warm city lights.
  *
  * The coast is drawn from a signed distance field built here from the land mask, so it
  * stays crisp however close the camera comes.
@@ -16,6 +19,10 @@ export interface MapPalette {
 	water: string;
 	town: string;
 	contour: string;
+	grid: string;
+	/** City lights (night only) */
+	lights: string;
+	night: boolean;
 }
 
 export const DAY_MAP: MapPalette = {
@@ -25,15 +32,21 @@ export const DAY_MAP: MapPalette = {
 	water: '#6a6fc4',
 	town: '#7a5b4a',
 	contour: '#b9ab92',
+	grid: '#8c88b8',
+	lights: '#000000',
+	night: false,
 };
 
 export const NIGHT_MAP: MapPalette = {
-	land: '#111a30',
-	sea: '#0a1125',
-	ink: '#ecdcbc',
-	water: '#4569b0',
-	town: '#b89a70',
-	contour: '#2c3a5c',
+	land: '#0e1730',
+	sea: '#060b1b',
+	ink: '#7dc4ff',
+	water: '#2f6fb8',
+	town: '#1b2747',
+	contour: '#1a2747',
+	grid: '#3a5a9a',
+	lights: '#ffb45c',
+	night: true,
 };
 
 /** Chamfer distance in cells from each cell where `inside` holds to the nearest where it does not. */
@@ -88,7 +101,38 @@ function soften(src: Float32Array, w: number, h: number) {
 	return out;
 }
 
-/** Load the land/urban image and turn it into a half-float texture: R signed distance, G town. */
+/** A wide, soft blur (three box passes, each separable) for the glow around towns. */
+function haloBlur(src: Float32Array, w: number, h: number, r: number) {
+	let a: Float32Array = src;
+	let b: Float32Array = new Float32Array(src.length);
+	for (let pass = 0; pass < 3; pass++) {
+		for (let y = 0; y < h; y++) {
+			let acc = 0;
+			const row = y * w;
+			for (let x = -r; x <= r; x++) acc += a[row + Math.min(w - 1, Math.max(0, x))];
+			for (let x = 0; x < w; x++) {
+				b[row + x] = acc / (2 * r + 1);
+				acc += a[row + Math.min(w - 1, x + r + 1)] - a[row + Math.max(0, x - r)];
+			}
+		}
+		[a, b] = [b, a];
+		for (let x = 0; x < w; x++) {
+			let acc = 0;
+			for (let y = -r; y <= r; y++) acc += a[Math.min(h - 1, Math.max(0, y)) * w + x];
+			for (let y = 0; y < h; y++) {
+				b[y * w + x] = acc / (2 * r + 1);
+				acc += a[Math.min(h - 1, y + r + 1) * w + x] - a[Math.max(0, y - r) * w + x];
+			}
+		}
+		[a, b] = [b, a];
+	}
+	return a;
+}
+
+/**
+ * Load the land/urban image and turn it into a half-float texture:
+ * R signed distance to the coast, G town, B a soft halo around towns.
+ */
 async function loadField(url: string, maxWidth: number) {
 	const img = new Image();
 	img.src = url;
@@ -123,17 +167,22 @@ async function loadField(url: string, maxWidth: number) {
 		sd[i] = fine + (coarse - fine) * t;
 	}
 	const smooth = soften(sd, w, h);
+	const town = new Float32Array(n);
+	for (let i = 0; i < n; i++) town[i] = px[i * 4 + 1] / 255;
+	const halo = haloBlur(town, w, h, Math.max(2, Math.round(w / 400)));
 
-	const data = new Uint16Array(n * 2);
+	const data = new Uint16Array(n * 4);
 	for (let i = 0; i < n; i++) {
 		// The image's first row is the north edge; textures start at the south.
 		const y = Math.floor(i / w);
 		const x = i - y * w;
-		const o = ((h - 1 - y) * w + x) * 2;
+		const o = ((h - 1 - y) * w + x) * 4;
 		data[o] = THREE.DataUtils.toHalfFloat(smooth[i] * cell);
-		data[o + 1] = THREE.DataUtils.toHalfFloat(px[i * 4 + 1] / 255);
+		data[o + 1] = THREE.DataUtils.toHalfFloat(town[i]);
+		data[o + 2] = THREE.DataUtils.toHalfFloat(Math.min(1, halo[i] * 2.2));
+		data[o + 3] = THREE.DataUtils.toHalfFloat(1);
 	}
-	const texture = new THREE.DataTexture(data, w, h, THREE.RGFormat, THREE.HalfFloatType);
+	const texture = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.HalfFloatType);
 	texture.minFilter = THREE.LinearFilter;
 	texture.magFilter = THREE.LinearFilter;
 	texture.generateMipmaps = false;
@@ -160,6 +209,9 @@ uniform vec3 uInk;
 uniform vec3 uWater;
 uniform vec3 uTown;
 uniform vec3 uContour;
+uniform vec3 uGrid;
+uniform vec3 uLights;
+uniform float uNight;
 uniform vec3 uCamera;
 uniform float uFogNear;
 uniform float uFogFar;
@@ -203,6 +255,23 @@ float fbm(vec2 p) {
 	return s * 0.5 + 0.5;
 }
 
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Points of light on a jittered grid. Each size of grid shows only while its points read as
+// points: smaller ones would shimmer, larger ones would look like discs.
+float cityLights(vec2 cell) {
+	vec2 id = floor(cell);
+	float lit = step(0.45, hash(id));
+	float r = length(fract(cell) - 0.5 - (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.4);
+	float cw = max(fwidth(cell.x), 1e-4);
+	float dot = 1.0 - smoothstep(0.15 - cw, 0.15 + cw, r);
+	// Only while the points are between about a pixel and a few pixels across.
+	float visible = (1.0 - smoothstep(0.2, 0.5, cw)) * smoothstep(0.03, 0.08, cw);
+	return dot * lit * (0.55 + 0.45 * hash(id + 1.3)) * visible;
+}
+
 float isoline(float v, float width) {
 	float f = abs(fract(v - 0.5) - 0.5);
 	float w = max(fwidth(v) * width, 1e-4);
@@ -210,33 +279,48 @@ float isoline(float v, float width) {
 }
 
 void main() {
-	vec2 field = texture2D(uField, vUv).rg;
+	vec3 field = texture2D(uField, vUv).rgb;
 	float sd = field.r;
 	float aa = max(fwidth(sd), 1e-4);
 	float land = smoothstep(-aa, aa, sd);
+	float off = max(-sd, 0.0);
 
 	// Land: gentle relief as a few faint contours, rising away from the coast.
 	float relief = fbm(vWorld.xz * 0.42) * smoothstep(0.0, 1.4, sd);
 	float contour = isoline(relief / 0.11 + 0.5, 0.8) * 0.4;
 
-	// Towns: fine diagonal hatching, as on an engraved sheet.
+	// Towns. By day: fine diagonal hatching, as on an engraved sheet; where its lines get too
+	// close to read it becomes a tint.
 	float town = smoothstep(0.35, 0.65, field.g);
 	float hv = (vWorld.x - vWorld.z) / 0.028;
-	// Hatching only where its lines are far enough apart to read; further off it becomes a tint.
 	float fine = smoothstep(0.25, 0.6, fwidth(hv));
 	float hatch = mix(isoline(hv, 0.8), 0.1, fine) * town;
 
-	// Sea: water-lines following the coast, closer together near the shore and fading out.
-	float off = max(-sd, 0.0);
-	float ripple = isoline(sqrt(off) / 0.09, 0.9) * exp(-off / 0.9) * step(0.015, off);
+	// By night: scattered points of light over each town, inside a faint warm glow. Two sizes
+	// of grid, so the lights stay points both close up and from far away.
+	float lights = (cityLights(vWorld.xz * 20.0) + cityLights(vWorld.xz * 4.0) * 0.8) * town;
 
+	// Sea: water-lines following the coast, closer together near the shore and fading out.
+	float ripple = isoline(sqrt(off) / 0.09, 0.9) * exp(-off / 0.9) * step(0.015, off);
 	float coast = 1.0 - smoothstep(0.0, aa * 1.4, abs(sd));
 
-	vec3 col = mix(uSea, uLand * (1.0 - relief * 0.05), land);
+	// Graticule: a line every degree of latitude and longitude.
+	float lon = vWorld.x / (LON_SCALE) + LON_C;
+	float lat = -vWorld.z / 4.0 + LAT_C;
+	float grid = max(isoline(lon, 0.7), isoline(lat, 0.7));
+
+	vec3 sea = mix(uSea, uSea * (1.0 - 0.45 * uNight), smoothstep(0.0, 1.6, off));
+	vec3 col = mix(sea, uLand * (1.0 - relief * 0.05), land);
+	col = mix(col, uGrid, grid * mix(0.16, 0.22, uNight));
 	col = mix(col, uContour, contour * land);
-	col = mix(col, uTown, hatch * 0.32 * land);
-	col = mix(col, uWater, ripple * 0.5 * (1.0 - land));
-	col = mix(col, uInk, coast * 0.85);
+	col = mix(col, uTown, hatch * 0.32 * land * (1.0 - uNight));
+	col = mix(col, uTown, town * 0.35 * land * uNight);
+	col = mix(col, uWater, ripple * mix(0.5, 0.35, uNight) * (1.0 - land));
+	col = mix(col, uInk, coast * mix(0.85, 0.9, uNight));
+
+	// Night light: the coast glows a little into the sea, and the towns shine.
+	col += uInk * exp(-off / 0.035) * (1.0 - land) * 0.22 * uNight;
+	col += uLights * (field.b * field.b * 0.06 + lights) * land * uNight;
 
 	// Only what is near the camera is drawn; the rest of the journey waits in the haze.
 	float dist = length(vWorld - uCamera);
@@ -270,6 +354,9 @@ export async function buildMap(url: string, detail: 'high' | 'low'): Promise<Cha
 		uWater: { value: c(DAY_MAP.water) },
 		uTown: { value: c(DAY_MAP.town) },
 		uContour: { value: c(DAY_MAP.contour) },
+		uGrid: { value: c(DAY_MAP.grid) },
+		uLights: { value: c(DAY_MAP.lights) },
+		uNight: { value: 0 },
 		uCamera: { value: new THREE.Vector3() },
 		uFogNear: { value: 4 },
 		uFogFar: { value: 12 },
@@ -280,6 +367,11 @@ export async function buildMap(url: string, detail: 'high' | 'low'): Promise<Cha
 	const material = new THREE.ShaderMaterial({
 		vertexShader: vertex,
 		fragmentShader: fragment,
+		defines: {
+			LON_SCALE: (Math.cos((LAT_REF * Math.PI) / 180) * 4).toFixed(6),
+			LON_C: ((BOUNDS.lon0 + BOUNDS.lon1) / 2).toFixed(6),
+			LAT_C: ((BOUNDS.lat0 + BOUNDS.lat1) / 2).toFixed(6),
+		},
 		uniforms,
 		transparent: true,
 		depthWrite: false,
@@ -296,6 +388,9 @@ export async function buildMap(url: string, detail: 'high' | 'low'): Promise<Cha
 			uniforms.uWater.value.set(p.water);
 			uniforms.uTown.value.set(p.town);
 			uniforms.uContour.value.set(p.contour);
+			uniforms.uGrid.value.set(p.grid);
+			uniforms.uLights.value.set(p.lights);
+			uniforms.uNight.value = p.night ? 1 : 0;
 		},
 		dispose: () => {
 			field.dispose();
