@@ -3,7 +3,6 @@ import {
 	IconArrowUpRight,
 	IconBrandGithub,
 	IconX,
-	IconPlayerPlay,
 	IconArrowsMaximize,
 } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
@@ -43,8 +42,6 @@ export interface Project {
 	confidential?: boolean;
 	/** Short muted loop played in place of the still image */
 	loopVideo?: string | null;
-	/** URL that can be loaded inline as a live demo */
-	liveEmbed?: string | null;
 }
 
 const isYouTubeUrl = (url: string) => url.includes('youtube.com') || url.includes('youtu.be');
@@ -330,7 +327,7 @@ export function ProjectDetailModal({ project, opened, onClose }: ProjectDetailMo
 	);
 }
 
-/** Large feature row: big media with an optional live demo, then outcome, role and metric. */
+/** Large feature row: big media, then outcome, role and metric. */
 function FeatureRow({
 	project,
 	index,
@@ -340,40 +337,16 @@ function FeatureRow({
 	index: number;
 	onOpen: (p: Project) => void;
 }) {
-	const [live, setLive] = useState(false);
-
 	return (
 		<Reveal as='article' className={`feature ${index % 2 ? 'feature--flip' : ''}`}>
 			<TiltCard className='feature__media media' max={3}>
-				{live && project.liveEmbed ? (
-					<>
-						<iframe
-							className='media__fill'
-							src={project.liveEmbed}
-							title={`${project.title}, live demo`}
-							loading='lazy'
-							sandbox='allow-scripts allow-same-origin allow-popups'
-						/>
-						<button className='media__chip' onClick={() => setLive(false)}>
-							<IconX size={14} aria-hidden='true' /> Close demo
-						</button>
-					</>
-				) : (
-					<>
-						<button
-							className='media__hit'
-							onClick={() => onOpen(project)}
-							aria-label={`Open details for ${project.title}`}
-						>
-							<ProjectMedia project={project} priority={index === 0} hoverPreview />
-						</button>
-						{project.liveEmbed && (
-							<button className='media__chip media__chip--live' onClick={() => setLive(true)}>
-								<IconPlayerPlay size={14} aria-hidden='true' /> Try it live
-							</button>
-						)}
-					</>
-				)}
+				<button
+					className='media__hit'
+					onClick={() => onOpen(project)}
+					aria-label={`Open details for ${project.title}`}
+				>
+					<ProjectMedia project={project} priority={index === 0} hoverPreview />
+				</button>
 			</TiltCard>
 
 			<div className='feature__body'>

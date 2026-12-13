@@ -970,40 +970,6 @@ img {
 	color: var(--ink-3);
 }
 
-.media__chip {
-	position: absolute;
-	left: 14px;
-	bottom: 14px;
-	z-index: 2;
-	display: inline-flex;
-	align-items: center;
-	gap: 0.4rem;
-	min-height: 40px;
-	padding: 0 0.95rem;
-	border: 1px solid var(--glass-line);
-	border-radius: 999px;
-	background: var(--glass);
-	color: var(--ink);
-	font: inherit;
-	font-size: 0.875rem;
-	font-weight: 600;
-	cursor: pointer;
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
-	box-shadow: var(--shadow-1);
-}
-
-/* The inline demo is for larger screens; phones get the "Visit live" link. */
-.media__chip--live {
-	display: none;
-}
-
-@media (min-width: 768px) {
-	.media__chip--live {
-		display: inline-flex;
-	}
-}
-
 /* Pointer-responsive tilt, desktop only. TiltCard writes --rx, --ry, --mx, --my. */
 .tilt {
 	--rx: 0deg;
