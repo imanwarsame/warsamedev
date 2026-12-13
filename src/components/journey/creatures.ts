@@ -4,16 +4,15 @@ import { toWorld } from './geo';
 /**
  * An easter egg, after the sea monsters of old charts: a serpent in the North Sea, a kraken
  * in the Kattegat, and a mermaid diving in the Øresund off Copenhagen. Each rises out of
- * the flat sea, with rings on the water where it breaks the surface, and moves slowly.
+ * the flat sea and moves slowly.
  */
 
 export interface CreaturePalette {
 	body: string;
-	ring: string;
 }
 
-export const DAY_CREATURES: CreaturePalette = { body: '#4a4f9c', ring: '#6a6fc4' };
-export const NIGHT_CREATURES: CreaturePalette = { body: '#4f9ae6', ring: '#7dc4ff' };
+export const DAY_CREATURES: CreaturePalette = { body: '#4a4f9c' };
+export const NIGHT_CREATURES: CreaturePalette = { body: '#4f9ae6' };
 
 /** Where the serpent swims, for its chart caption. */
 export const SERPENT_AT = toWorld(4.2, 54.9);
@@ -69,31 +68,6 @@ export function buildCreatures(): Creatures {
 	sun.position.set(-2, 4, 3);
 	group.add(hemi, sun);
 
-	const ringGeo = new THREE.BufferGeometry().setFromPoints(
-		Array.from({ length: 49 }, (_, i) => {
-			const a = (i / 48) * Math.PI * 2;
-			return new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-		}),
-	);
-	disposables.push(ringGeo);
-
-	// Rings spread out from where each creature breaks the surface, fading as they go.
-	type Ring = { line: THREE.Line; material: THREE.LineBasicMaterial; size: number; phase: number };
-	const rings: Ring[] = [];
-	const ripple = (parent: THREE.Object3D, x: number, z: number, size: number) => {
-		for (let i = 0; i < 1; i++) {
-			const material = new THREE.LineBasicMaterial({
-				color: DAY_CREATURES.ring,
-				transparent: true,
-			});
-			const line = new THREE.Line(ringGeo, material);
-			line.position.set(x, 0.004, z);
-			parent.add(line);
-			disposables.push(material);
-			rings.push({ line, material, size, phase: i * 0.5 + ((x * 7.3 + z * 3.1) % 0.3) });
-		}
-	};
-
 	const mesh = (geometry: THREE.BufferGeometry, parent: THREE.Object3D) => {
 		const m = new THREE.Mesh(geometry, body);
 		parent.add(m);
@@ -121,7 +95,6 @@ export function buildCreatures(): Creatures {
 		),
 		serpent,
 	);
-	ripple(serpent, 0.0, 0, 0.07);
 	const humps: THREE.Mesh[] = [];
 	[
 		[-0.16, 0.2, 0.12, 0.026],
@@ -138,23 +111,24 @@ export function buildCreatures(): Creatures {
 			serpent,
 		);
 		humps.push(m);
-		ripple(serpent, x + w / 2, 0, w * 0.55);
 	});
-	// The tail flicks up out of the water.
-	const tail = mesh(
+	// The tail curls up out of the water, turning gently about where it leaves the surface.
+	const tail = new THREE.Group();
+	tail.position.set(-0.78, 0, 0);
+	serpent.add(tail);
+	mesh(
 		taperedTube(
 			curve([
-				[-0.78, 0, 0],
-				[-0.84, 0.06, 0],
-				[-0.86, 0.11, 0],
-				[-0.82, 0.13, 0],
+				[0, 0, 0],
+				[-0.06, 0.06, 0],
+				[-0.08, 0.11, 0],
+				[-0.04, 0.13, 0],
 			]),
 			(t) => 0.013 * (1 - t) + 0.001,
 			24,
 		),
-		serpent,
+		tail,
 	);
-	ripple(serpent, -0.78, 0, 0.05);
 	group.add(serpent);
 
 	// ── Kraken: tentacles curling up out of the water ──────────────────────────────────────
@@ -190,7 +164,6 @@ export function buildCreatures(): Creatures {
 			pivot,
 		);
 		kraken.add(pivot);
-		ripple(kraken, pivot.position.x, pivot.position.z, 0.05);
 		pivot.userData.phase = i * 1.3;
 		tentacles.push(pivot);
 	}
@@ -228,23 +201,17 @@ export function buildCreatures(): Creatures {
 	finMesh.position.set(-0.01, 0.29, 0);
 	finMesh.rotation.z = 0.08;
 	mermaid.add(fluke);
-	ripple(mermaid, 0, 0, 0.09);
 	group.add(mermaid);
 
 	const update = (t: number) => {
 		// Unhurried: the humps rise and settle, the arms sway, the tail lifts now and then.
-		humps.forEach((m, i) => m.scale.set(1, 0.85 + 0.15 * Math.sin(t * 0.7 - i * 0.9), 1));
-		tail.rotation.z = Math.sin(t * 0.6) * 0.08;
-		tentacles.forEach((p) => (p.rotation.z = Math.sin(t * 0.5 + p.userData.phase) * 0.1));
-		const dive = 0.5 + 0.5 * Math.sin(t * 0.35);
+		humps.forEach((m, i) => m.scale.set(1, 0.9 + 0.1 * Math.sin(t * 0.35 - i * 0.9), 1));
+		tail.rotation.z = Math.sin(t * 0.25) * 0.12;
+		tentacles.forEach((p) => (p.rotation.z = Math.sin(t * 0.3 + p.userData.phase) * 0.08));
+		const dive = 0.5 + 0.5 * Math.sin(t * 0.25);
 		fluke.position.y = -0.12 * (1 - dive);
 		fluke.rotation.z = (1 - dive) * 0.2;
 		fluke.scale.y = 0.6 + 0.4 * dive;
-		for (const r of rings) {
-			const k = (((t * 0.22 + r.phase) % 1) + 1) % 1;
-			r.line.scale.setScalar(r.size * (1 + k * 1.4));
-			r.material.opacity = 0.55 * Math.sin(Math.PI * k);
-		}
 	};
 
 	return {
@@ -252,7 +219,6 @@ export function buildCreatures(): Creatures {
 		update,
 		setPalette: (p) => {
 			body.color.set(p.body);
-			rings.forEach((r) => r.material.color.set(p.ring));
 		},
 		dispose: () => disposables.forEach((d) => d.dispose()),
 	};
