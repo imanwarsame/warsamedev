@@ -46,7 +46,7 @@ vi.mock('../projects/ProjectsData', () => {
 			webLink: 'https://example.com/hs2',
 			linkLabel: 'BBC News feature',
 			metric: { value: '£3m+', label: 'of engineering work' },
-			videoUrl: 'https://www.tella.com/video/vid_abc123/view',
+			videoUrl: null,
 		},
 	];
 	return { featuredProjects, projects: featuredProjects, moreProjects: [] };
@@ -101,14 +101,6 @@ describe('Projects (Selected work)', () => {
 		render(<Projects />);
 		fireEvent.click(screen.getByRole('button', { name: 'Open details for GPI Designer' }));
 		expect(screen.getByText('Decking configurator.')).toBeDefined();
-	});
-
-	test('embeds a Tella video in the details dialog', () => {
-		render(<Projects />);
-		fireEvent.click(screen.getByRole('button', { name: 'HS2' }));
-		expect(screen.getByTitle('HS2 video').getAttribute('src')).toBe(
-			'https://www.tella.com/video/vid_abc123/embed',
-		);
 	});
 
 });

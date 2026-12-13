@@ -7,6 +7,7 @@ import EnergyPlannerVideo from '../../assets/Projects/EnergyPlanner.mp4';
 import HumanMaintenanceManual from '../../assets/Projects/HMM.webp';
 import TrackTheTube from '../../assets/Projects/TrackTheTube.webp';
 import TrackTheShip from '../../assets/Projects/TrackTheShip.webp';
+import TrackTheShipVideo from '../../assets/Projects/TrackTheShip.mp4';
 import type { Project } from './Projects';
 
 /**
@@ -137,7 +138,7 @@ export const projects: Project[] = [
 		description:
 			'A live map of every ship around Copenhagen and the Øresund, built from open AIS data and a companion to Track the Tube. The browser streams AIS reports straight from Open Waters, with no server or API key, and ships glide between reports by dead reckoning, easing into each new fix without jumping or reversing. Includes search, filters by ship type, ship cards with a follow mode, and dark and light maps.',
 		technologies: ['React', 'TypeScript', 'deck.gl', 'MapLibre', 'AIS', 'Server-Sent Events', 'Vite'],
-		videoUrl: 'https://www.tella.com/video/vid_cmxm2ig8l005c02q7831a4dbk/view',
+		videoUrl: TrackTheShipVideo,
 	},
 	{
 		title: 'Human Maintenance Manual',

@@ -24,7 +24,7 @@ export interface Project {
 	githubLink?: string | null;
 	description?: string;
 	technologies?: string[];
-	/** Video URL: a local mp4, a YouTube link or a Tella share link, shown in the details dialog */
+	/** Video URL: a local mp4 or a YouTube link, shown in the details dialog */
 	videoUrl?: string | null;
 	/** Shown in Selected Work on the home page */
 	featured?: boolean;
@@ -47,15 +47,9 @@ export interface Project {
 }
 
 const isYouTubeUrl = (url: string) => url.includes('youtube.com') || url.includes('youtu.be');
-const isTellaUrl = (url: string) => /^https:\/\/(www\.)?tella\.(tv|com)\/video\//.test(url);
-const isEmbedUrl = (url: string) => isYouTubeUrl(url) || isTellaUrl(url);
 
-const getEmbedUrl = (url: string): string => {
+const getYouTubeEmbedUrl = (url: string): string => {
 	try {
-		if (isTellaUrl(url)) {
-			const id = url.split('/video/')[1]?.split(/[/?#]/)[0];
-			if (id) return `https://www.tella.com/video/${id}/embed`;
-		}
 		if (url.includes('youtube.com/watch?v=')) {
 			const id = url.split('v=')[1]?.split('&')[0];
 			if (id) return `https://www.youtube-nocookie.com/embed/${id}`;
@@ -180,11 +174,11 @@ export function ProjectDetailModal({ project, opened, onClose }: ProjectDetailMo
 		>
 			<div className='detail__media'>
 				{project.videoUrl ? (
-					isEmbedUrl(project.videoUrl) ? (
+					isYouTubeUrl(project.videoUrl) ? (
 						<iframe
-							src={getEmbedUrl(project.videoUrl)}
+							src={getYouTubeEmbedUrl(project.videoUrl)}
 							title={`${project.title} video`}
-							allow='accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture'
+							allow='accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
 							allowFullScreen
 							loading='lazy'
 						/>
