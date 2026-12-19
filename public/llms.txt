@@ -1,0 +1,59 @@
+# Iman Warsame
+
+> Technical Product Lead at Ramboll, Chartered Civil Engineer (CEng MICE) and full-stack developer, based in Copenhagen, Denmark. I lead the development of asset management products for transport infrastructure and still write production code. Seven years at Ramboll, from graduate engineer to Technical Product Lead.
+
+Site: https://warsame.dev/
+Email: iwarsame38@gmail.com
+LinkedIn: https://linkedin.com/in/imanwarsame
+GitHub: https://github.com/imanwarsame
+
+## CV
+
+- [CV (PDF)](https://warsame.dev/CV_Iman_Warsame.pdf): full CV with dates and education
+
+## Experience
+
+Ramboll, Sep 2019 to present:
+
+- **Technical Product Lead** (Jun 2025 to present, Copenhagen): leads the technical and product development of a portfolio of asset management products in transport infrastructure: AirPave (Airport Pavement Management System), Piksi and Raptor Web (road survey data post-processing). Owns product strategy, investment cases, budgets and roadmap. Architected and built AirPave with React, TypeScript, Mantine, ASP.NET Core, Entity Framework, SQL and Mapbox, secured with Entra ID and deployed through Azure Pipelines. Validates products on site in live operational environments.
+- **Senior Engineer** (Jun 2023 to Jun 2025, Southampton and Copenhagen): led delivery of a 3D decking configurator (Three.js, React, ASP.NET Core), a data-driven infrastructure design platform (React, TypeScript, MUI, React Three Fibre, Speckle, MongoDB), a project intelligence platform, and LEAP, a cost-benefit analysis tool built around liveability and place indicators. Line managed and mentored junior engineers.
+- **Engineer** (Jun 2021 to Jun 2023, Southampton): assistant project manager on HS2 Category 3 checks, managing over £3m of engineering work; led development of an automated retaining wall design tool integrated with PLAXIS; led an international team of six on temporary footbridge design guidelines for Bridges to Prosperity; led a UK Transport Division communications team promoting digital innovation.
+- **Graduate Engineer** (Sep 2019 to Jun 2021, Southampton): contributed to software automating motorway gantry design and analysis.
+
+## Skills
+
+TypeScript, JavaScript, React, Next.js, Three.js, Node.js, C#, ASP.NET Core, Python, Entity Framework, SQL and MongoDB, Azure, WPF and Avalonia, Figma and UX design, CI/CD pipelines.
+
+## Education, qualifications and awards
+
+- MEng Civil Engineering, University of Southampton (2015 to 2019)
+- Chartered Civil Engineer (CEng MICE), Institution of Civil Engineers (2023)
+- Digital Rising Star Award, New Civil Engineer TechFest Awards (2023)
+- FA Level One Coaching Badge, The Football Association (2023)
+- Speaker at the Institution of Civil Engineers, SpeckleCon and Shape to Fabrication, and also the Institution of Structural Engineers and Smart Manufacturing Week
+
+## Selected work
+
+- [Track the Tube](https://trackthetube.warsame.dev/): live map of every London Underground train, built from TfL's open data. Code: https://github.com/imanwarsame/trackthetube
+- [GPI Designer](https://designer.groundplug.dk/): customer-facing 3D deck configurator for Ground Plug International, built with Three.js, React and ASP.NET Core. Delivery lead and full-stack developer.
+- AirPave: airport pavement management system in operation at airports across Europe and Asia (client details confidential). [Product page](https://www.ramboll.com/airpave)
+- HS2: structural engineer and commercial and project manager on sub-lot SL8, over £3m of engineering work across around 40 assets.
+- Port of Genoa Breakwater: parametric design system for the concrete caissons of Europe's deepest breakwater.
+
+## More projects
+
+- [Track the Ship](https://tracktheship.warsame.dev/): live map of ship traffic around Copenhagen and the Øresund, from open AIS data. Code: https://github.com/imanwarsame/tracktheship
+- [Energy Planner](https://energy-planner.netlify.app/): finds the best places for renewable energy installations in urban areas. Code: https://github.com/imanwarsame/cityenergyplanner
+- [Human Maintenance Manual](https://github.com/imanwarsame/human-maintenance-manual): a personal health app where Claude writes meal plans and coaching notes through an MCP server.
+- [Garviz](https://garviz.netlify.app/): landing page for a football data platform. Code: https://github.com/imanwarsame/garvizlanding
+- LEAP and WASP: confidential tools for cost-benefit analysis and retaining wall design.
+
+## Writing
+
+- [All articles](https://warsame.dev/articles)
+- [AI and Failure](https://warsame.dev/articles/ai-and-failure)
+- [Open Source Software in the AECO Industry](https://warsame.dev/articles/oss-in-aeco)
+- [Navigating Problem Validation in AECO](https://warsame.dev/articles/problem-validation)
+- [Mastering the art of Festina Lente in Project Management](https://warsame.dev/articles/festina-lente-project-management)
+- [Unlocking Innovation in the AECO Sector: Rethinking Incentives](https://warsame.dev/articles/value-based-pricing)
+- [Setting up Visual Studio Code with Python](https://warsame.dev/articles/setting-up-vs-code-and-python)
